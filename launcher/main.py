@@ -124,7 +124,7 @@ class AngelLauncher:
         self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
         grid=tk.Frame(p,bg="#101015"); grid.pack(fill="both",expand=True,padx=24)
         self.visual_vars={}
-        items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
+        items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("COORDINATES","Координаты игрока",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
         for i,(key,desc,default) in enumerate(items):
             v=tk.BooleanVar(value=self.config.get("visuals",{}).get(key,default)); self.visual_vars[key]=v
             card=tk.Frame(grid,bg="#1a1a21",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
@@ -163,7 +163,7 @@ class AngelLauncher:
             "handAura": visuals.get("HAND_AURA", False),
             "playerEsp": visuals.get("PLAYER_ESP", False),
             "armorHud": visuals.get("ARMOR_HUD", True),
-            "coordinates": True,
+            "coordinates": visuals.get("COORDINATES", True),
             "fps": visuals.get("FPS", True),
             "particles": visuals.get("PARTICLES", True),
             "targetHud": visuals.get("TARGET_HUD", True),
