@@ -26,7 +26,7 @@ class CosmicButton(tk.Canvas):
         self.create_oval(2, 2, h-2, h-2, fill=fill, outline=edge, width=1)
         self.create_oval(w-h+2, 2, w-2, h-2, fill=fill, outline=edge, width=1)
         self.create_rectangle(h//2, 2, w-h//2, h-2, fill=fill, outline=fill)
-        self.create_text(w//2, h//2, text=self.text, fill="#111426426" if self.primary and self.enabled else "#F3F1FF", font=("Segoe UI", 9, "bold"))
+        self.create_text(w//2, h//2, text=self.text, fill="#111426" if self.primary and self.enabled else "#F3F1FF", font=("Segoe UI", 9, "bold"))
 
     def _enter(self, _event): self.hover = True; self._draw()
     def _leave(self, _event): self.hover = False; self._draw()
@@ -148,7 +148,7 @@ class AngelLauncher:
         tk.Label(b, text="ANGEL CLIENT", bg="#0C1428", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
         tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0C1428", fg="#bdbdc8", font=("Segoe UI",9,"bold")).pack(anchor="w")
         self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
-        self.play = tk.Frame(self.tabs,bg="#10172B"); self.visual = tk.Frame(self.tabs,bg="#111426A30"); self.settings = tk.Frame(self.tabs,bg="#111426A30")
+        self.play = tk.Frame(self.tabs,bg="#10172B"); self.visual = tk.Frame(self.tabs,bg="#111A30"); self.settings = tk.Frame(self.tabs,bg="#111A30")
         self.tabs.add(self.play,text="  ИГРАТЬ  "); self.tabs.add(self.visual,text="  VISUALS  "); self.tabs.add(self.settings,text="  НАСТРОЙКИ  ")
         self._play_ui(); self._visual_ui(); self._settings_ui()
         # Angel-themed installation panel with real callback-driven progress.
@@ -175,14 +175,14 @@ class AngelLauncher:
         q=tk.Frame(hero,bg="#09090d"); q.pack(side="left",pady=24)
         tk.Label(q,text="ENTER THE WORLD",bg="#09090d",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
         tk.Label(q,text="Светлые крылья. Твой Minecraft.",bg="#09090d",fg="#BAC5E5").pack(anchor="w",pady=5)
-        form=tk.Frame(p,bg="#111426A30"); form.pack(fill="x",padx=30)
+        form=tk.Frame(p,bg="#111A30"); form.pack(fill="x",padx=30)
         self.mode=tk.StringVar(value=self.config.get("mode","offline"))
         self.nick=tk.StringVar(value=self.config.get("nickname","AngelPlayer"))
         self.server=tk.StringVar(value=self.config.get("server") or "mc.reallyworld.me")
         self.label(form,"РЕЖИМ ВХОДА",9,"#BAC5E5",True).pack(anchor="w")
-        modes=tk.Frame(form,bg="#111426A30"); modes.pack(anchor="w")
-        tk.Radiobutton(modes,text="Microsoft (лицензия)",variable=self.mode,value="microsoft",bg="#111426A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left",padx=(0,18))
-        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#111426A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left")
+        modes=tk.Frame(form,bg="#111A30"); modes.pack(anchor="w")
+        tk.Radiobutton(modes,text="Microsoft (лицензия)",variable=self.mode,value="microsoft",bg="#111A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left",padx=(0,18))
+        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#111A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left")
         self.label(form,"ИГРОВОЙ НИК",9,"#BAC5E5",True).pack(anchor="w",pady=(14,5))
         self.nick_entry=self.entry(form,self.nick); self.nick_entry.pack(anchor="w")
         self.account_label=self.label(form,"Оффлайн ник доступен только на серверах, разрешающих offline-mode.",9,"#9BAACB"); self.account_label.pack(anchor="w",pady=5)
@@ -190,7 +190,7 @@ class AngelLauncher:
         self.label(form,"АДРЕС СЕРВЕРА (необязательно)",9,"#BAC5E5",True).pack(anchor="w",pady=(10,5))
         self.entry(form,self.server).pack(anchor="w")
         self.button(form,"БЫСТРОЕ ПОДКЛЮЧЕНИЕ: REALLYWORLD",lambda:self.server.set("mc.reallyworld.me")).pack(anchor="w",pady=7)
-        row=tk.Frame(p,bg="#111426A30"); row.pack(anchor="w",padx=30,pady=18)
+        row=tk.Frame(p,bg="#111A30"); row.pack(anchor="w",padx=30,pady=18)
         self.play_btn=self.button(row,"▶  ИГРАТЬ",self.launch,True); self.play_btn.pack(side="left")
         self.install_btn=self.button(row,"УСТАНОВИТЬ / ОБНОВИТЬ",self.install); self.install_btn.pack(side="left",padx=12)
         self._mode()
@@ -199,7 +199,7 @@ class AngelLauncher:
         p=self.visual
         self.label(p,"VISUAL MODULES",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,4))
         self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
-        grid=tk.Frame(p,bg="#111426A30"); grid.pack(fill="both",expand=True,padx=24)
+        grid=tk.Frame(p,bg="#111A30"); grid.pack(fill="both",expand=True,padx=24)
         self.visual_vars={}
         items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("COORDINATES","Координаты игрока",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
         for i,(key,desc,default) in enumerate(items):
@@ -214,7 +214,7 @@ class AngelLauncher:
     def _settings_ui(self):
         p=self.settings
         self.label(p,"НАСТРОЙКИ ЛАУНЧЕРА",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,16))
-        body=tk.Frame(p,bg="#111426A30"); body.pack(anchor="w",padx=26)
+        body=tk.Frame(p,bg="#111A30"); body.pack(anchor="w",padx=26)
         self.label(body,"Microsoft OAuth Client ID (Azure App)",9,"#BAC5E5",True).pack(anchor="w")
         self.client_id=tk.StringVar(value=self.config.get("client_id","")); self.entry(body,self.client_id,60).pack(anchor="w",pady=7)
         self.label(body,"Нужен Client ID публичного приложения Microsoft Entra. Пароль вводится только на официальной странице Microsoft.",9,"#9BAACB").pack(anchor="w")
