@@ -41,7 +41,7 @@ class AngelLauncher:
         self.root.configure(bg="#080B18")
         self._cosmos = tk.Canvas(self.root, bg="#080B18", highlightthickness=0, bd=0)
         self._cosmos.place(x=0, y=0, relwidth=1, relheight=1)
-        self._cosmos.lower()
+        # Canvas создан первым и автоматически остаётся позади следующих виджетов.
         self._cosmic_stars = [(random.random(), random.random(), random.uniform(0.7, 2.0), random.uniform(0, math.tau)) for _ in range(115)]
         self.root.bind("<Configure>", self._cosmos_resize, add="+")
         self._animate_cosmos()
