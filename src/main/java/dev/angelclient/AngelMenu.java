@@ -22,7 +22,7 @@ public final class AngelMenu extends Screen {
     private void clickSound() {
         if (AngelClient.CONFIG != null && AngelClient.CONFIG.menuSounds) {
             Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.72F, 1.28F));
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 0.72F, 1.28F));
         }
     }
 
