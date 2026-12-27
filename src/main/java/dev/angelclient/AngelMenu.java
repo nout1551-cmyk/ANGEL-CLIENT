@@ -18,7 +18,7 @@ public final class AngelMenu extends Screen {
             toggle(g,x,y,88,"ANGEL HUD","Космическая панель статуса",0);
             toggle(g,x,y,127,"ARMOR HUD","Текущее значение брони",1);
             toggle(g,x,y,166,"COORDINATES + FPS","Координаты и частота кадров",2);
-            toggle(g,x,y,205,"TARGET HUD","Здоровье сущности под прицелом",3);
+            toggle(g,x,y,205,"TARGET HUD","Здоровье сущности под прицелом",7);
         } else if(page==1){
             toggle(g,x,y,91,"FULLBRIGHT","Повышенная яркость мира",3);
             toggle(g,x,y,133,"PLAYER ESP","Подсветка других игроков",4);
@@ -38,9 +38,9 @@ public final class AngelMenu extends Screen {
         boolean on=switch(id){
             case 0->AngelClient.CONFIG.hud; case 1->AngelClient.CONFIG.armorHud;
             case 2->AngelClient.CONFIG.coordinates&&AngelClient.CONFIG.fps;
-            case 3->AngelClient.CONFIG.targetHud;
-            case 4->AngelClient.CONFIG.fullbright;
-            case 5->AngelClient.CONFIG.handAura; default->AngelClient.CONFIG.particles;};
+            case 3->AngelClient.CONFIG.fullbright; case 4->AngelClient.CONFIG.playerEsp;
+            case 5->AngelClient.CONFIG.handAura; case 6->AngelClient.CONFIG.particles;
+            case 7->AngelClient.CONFIG.targetHud; default->false;};
         g.fill(x+24,y+yy,x+386,y+yy+34,CARD);
         g.drawString(font,title,x+34,y+yy+5,0xFFF4F6FC);
         g.drawString(font,sub,x+34,y+yy+19,0xFF9BA8BF);
