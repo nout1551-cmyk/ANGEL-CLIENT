@@ -4,29 +4,32 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+
 
 public final class AngelClient implements ClientModInitializer {
     public static AngelConfig CONFIG;
-    private static boolean rightShiftWasDown = false;
+    private static KeyMapping menuKey;
     private static double normalGamma = 1.0;
     private static boolean gammaCaptured = false;
 
     @Override public void onInitializeClient() {
         CONFIG = AngelConfig.load();
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("angelclient", "main"));
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.angelclient.menu", InputConstants.Type.KEYSYM,  InputConstants.KEY_RSHIFT, category));
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("angelclient", "cosmic_hud"), AngelHud::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Poll the actual GLFW window handle; getCurrentContext() is an OpenGL context, not a window.
-            boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-            if (rightShiftDown && !rightShiftWasDown) {
+            while (menuKey.consumeClick()) {
                 if (client.screen instanceof AngelMenu) client.setScreen(null);
                 else client.setScreen(new AngelMenu());
             }
-            rightShiftWasDown = rightShiftDown;
             if (!gammaCaptured) {
                 normalGamma = client.options.gamma().get();
                 gammaCaptured = true;
