@@ -44,14 +44,24 @@ public final class AngelClient implements ClientModInitializer {
 
             if (CONFIG.handAura && CONFIG.particles && client.player.tickCount % 2 == 0) {
                 var p = client.player;
-                double side = p.getBbWidth() * 0.42;
-                double x = p.getX() - Math.sin(Math.toRadians(p.getYRot())) * side;
-                double z = p.getZ() + Math.cos(Math.toRadians(p.getYRot())) * side;
-                double y = p.getY() + p.getBbHeight() * 0.72;
-                double a = p.tickCount * 0.32;
+                double yaw = Math.toRadians(p.getYRot());
+                // Approximate the right-hand position in world space: forward + right of the player.
+                double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
+                double rightX = Math.cos(yaw), rightZ = Math.sin(yaw);
+                double centerX = p.getX() + forwardX * 0.30 + rightX * 0.34;
+                double centerY = p.getY() + p.getBbHeight() * 0.58;
+                double centerZ = p.getZ() + forwardZ * 0.30 + rightZ * 0.34;
+                double angle = p.tickCount * 0.38;
+                double radius = 0.16;
                 client.level.addParticle(ParticleTypes.END_ROD,
-                        x + Math.cos(a)*0.18, y + Math.sin(a)*0.16,
-                        z + Math.sin(a)*0.18, 0, 0.015, 0);
+                        centerX + Math.cos(angle) * radius,
+                        centerY + Math.sin(angle * 1.4) * 0.12,
+                        centerZ + Math.sin(angle) * radius,
+                        0, 0.012, 0);
+                if (p.tickCount % 4 == 0) {
+                    client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME,
+                            centerX, centerY, centerZ, 0, 0.008, 0);
+                }
             }
         });
     }
