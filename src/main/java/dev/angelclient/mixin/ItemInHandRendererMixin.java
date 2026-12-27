@@ -29,7 +29,11 @@ public abstract class ItemInHandRendererMixin {
         var config = AngelClient.CONFIG;
         poseStack.pushPose();
         poseStack.translate(PIVOT_X, PIVOT_Y, PIVOT_Z);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(clamp(config.handRotation, -90.0F, 90.0F)));
+        float angle = clamp(config.handRotation, -90.0F, 90.0F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(angle));
+        // Counteract the upward sweep of the vanilla first-person arm at a quarter turn.
+        float horizontalCompensation = (float)Math.sin(Math.toRadians(Math.abs(angle))) * 0.48F;
+        poseStack.translate(0.0F, -horizontalCompensation, 0.0F);
         poseStack.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
         poseStack.translate(clamp(config.handX, -2.0F, 2.0F),
                 clamp(config.handY, -2.0F, 2.0F), clamp(config.handZ, -2.0F, 2.0F));
