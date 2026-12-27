@@ -55,17 +55,17 @@ public final class AngelMenu extends Screen {
                 if(hit(mx,my,x+24,y+100,36))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
                 else if(hit(mx,my,x+24,y+145,36))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
                 else if(hit(mx,my,x+24,y+190,36)){AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;}
-                else return super.mouseClicked(mx,my,b);
+                else return super.mouseClicked(event,doubleClick);
             } else if(page==1){
                 if(hit(mx,my,x+24,y+91,34))AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;
                 else if(hit(mx,my,x+24,y+133,34))AngelClient.CONFIG.playerEsp=!AngelClient.CONFIG.playerEsp;
                 else if(hit(mx,my,x+24,y+175,34))AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;
                 else if(hit(mx,my,x+24,y+217,34))AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;
-                else return super.mouseClicked(mx,my,b);
-            } else return super.mouseClicked(mx,my,b);
+                else return super.mouseClicked(event,doubleClick);
+            } else return super.mouseClicked(event,doubleClick);
             AngelClient.CONFIG.save();return true;
         }
-        return super.mouseClicked(mx,my,b);
+        return super.mouseClicked(event,doubleClick);
     }
     private boolean hit(double mx,double my,int x,int y,int h){return mx>=x&&mx<=x+362&&my>=y&&my<=y+h;}
     @Override public boolean isPauseScreen(){return false;}
