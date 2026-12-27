@@ -20,7 +20,7 @@ public abstract class ItemInHandRendererMixin {
             InteractionHand hand, float swingProgress, ItemStack item, float equipProgress,
             PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
         if (hand != InteractionHand.MAIN_HAND || AngelClient.CONFIG == null) return;
-        var config = AngelClientAccessor.config();
+        var config = AngelClient.CONFIG;
         poseStack.pushPose();
         poseStack.translate(clamp(config.handX, -2.0F, 2.0F),
                 clamp(config.handY, -2.0F, 2.0F), clamp(config.handZ, -2.0F, 2.0F));
@@ -33,7 +33,7 @@ public abstract class ItemInHandRendererMixin {
     private void angelclient$popHandTransform(AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swingProgress, ItemStack item, float equipProgress,
             PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
-        if (hand == InteractionHand.MAIN_HAND && AngelClientAccessor.config() != null) {
+        if (hand == InteractionHand.MAIN_HAND && AngelClient.CONFIG != null) {
             poseStack.popPose();
         }
     }
