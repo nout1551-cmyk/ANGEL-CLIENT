@@ -1,10 +1,8 @@
 package dev.angelclient;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -12,19 +10,23 @@ import org.lwjgl.glfw.GLFW;
 
 public final class AngelClient implements ClientModInitializer {
     public static AngelConfig CONFIG;
-    private static KeyMapping menuKey;
+    private static boolean rightShiftWasDown = false;
     private static double normalGamma = 1.0;
     private static boolean gammaCaptured = false;
 
     @Override public void onInitializeClient() {
         CONFIG = AngelConfig.load();
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.angelclient.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC));
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("angelclient", "cosmic_hud"), AngelHud::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.consumeClick()) client.setScreen(client.screen instanceof AngelMenu ? null : new AngelMenu());
+            // Poll GLFW directly as a reliable fallback for Right Shift across Minecraft input screens.
+            boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+            if (rightShiftDown && !rightShiftWasDown) {
+                if (client.screen instanceof AngelMenu) client.setScreen(null);
+                else client.setScreen(new AngelMenu());
+            }
+            rightShiftWasDown = rightShiftDown;
             if (!gammaCaptured) {
                 normalGamma = client.options.gamma().get();
                 gammaCaptured = true;
