@@ -5,10 +5,16 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
+loom {
+    mixin {
+        defaultRefmapName = "angelclient-refmap.json"
+    }
+}
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.16.5+mixin.0.8.7"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 java {
