@@ -1,4 +1,4 @@
-import json, os, threading, subprocess, uuid, webbrowser, hashlib, shutil, sys, urllib.request
+import json, os, threading, subprocess, uuid, webbrowser, hashlib, shutil, sys, urllib.request, math, random
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -38,13 +38,41 @@ class AngelLauncher:
         self.root.title("ANGEL CLIENT")
         self.root.geometry("940x700")
         self.root.minsize(850, 650)
-        self.root.configure(bg="#09090c")
+        self.root.configure(bg="#080B18")
+        self._cosmos = tk.Canvas(self.root, bg="#080B18", highlightthickness=0, bd=0)
+        self._cosmos.place(x=0, y=0, relwidth=1, relheight=1)
+        self._cosmos.lower()
+        self._cosmic_stars = [(random.random(), random.random(), random.uniform(0.7, 2.0), random.uniform(0, math.tau)) for _ in range(115)]
+        self.root.bind("<Configure>", self._cosmos_resize, add="+")
+        self._animate_cosmos()
         self.config = load_config()
         self.account = None
         self._progress_max = 0
         self._style()
         self._ui()
         self.status("Готов • Minecraft Java " + MC_VERSION)
+
+    def _cosmos_resize(self, _event=None):
+        # The canvas is kept behind the real controls; only the star positions animate.
+        pass
+
+    def _animate_cosmos(self):
+        if not self.root.winfo_exists():
+            return
+        canvas = self._cosmos
+        w, h = max(1, canvas.winfo_width()), max(1, canvas.winfo_height())
+        now = __import__("time").time()
+        canvas.delete("cosmic")
+        canvas.create_oval(w * .55, -h * .35, w * 1.15, h * .55, fill="#10152D", outline="", tags="cosmic")
+        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#11132A", outline="", tags="cosmic")
+        for nx, ny, radius, phase in self._cosmic_stars:
+            pulse = (math.sin(now * 1.15 + phase) + 1.0) * .5
+            x = (nx * w + math.sin(now * .12 + phase) * 5) % w
+            y = (ny * h + math.cos(now * .10 + phase) * 4) % h
+            color = "#%02x%02x%02x" % (int(105 + pulse * 105), int(125 + pulse * 105), int(175 + pulse * 80))
+            r = radius * (0.65 + pulse * .55)
+            canvas.create_oval(x-r, y-r, x+r, y+r, fill=color, outline="", tags="cosmic")
+        self.root.after(85, self._animate_cosmos)
 
     def _style(self):
         s = ttk.Style()
@@ -59,23 +87,23 @@ class AngelLauncher:
         return tk.Label(parent, text=text, bg=parent["bg"], fg=color, font=("Segoe UI", size, "bold" if bold else "normal"))
 
     def entry(self, parent, var, width=42):
-        return tk.Entry(parent, textvariable=var, width=width, bg="#202027", fg="#fff", insertbackground="#fff", relief="flat", font=("Segoe UI", 11), highlightthickness=1, highlightbackground="#383840")
+        return tk.Entry(parent, textvariable=var, width=width, bg="#1B2540", fg="#fff", insertbackground="#fff", relief="flat", font=("Segoe UI", 11), highlightthickness=1, highlightbackground="#4C5680")
 
     def button(self, parent, text, command, primary=False):
-        return tk.Button(parent, text=text, command=command, bg="#f2f2f2" if primary else "#25252d", fg="#09090c" if primary else "#f1f1f1", activebackground="#cfcfcf", relief="flat", bd=0, padx=16, pady=10, cursor="hand2", font=("Segoe UI", 10, "bold"))
+        return tk.Button(parent, text=text, command=command, bg="#f2f2f2" if primary else "#25252d", fg="#111426" if primary else "#F1F1FF", activebackground="#C8B9FF", relief="flat", bd=0, padx=16, pady=10, cursor="hand2", font=("Segoe UI", 10, "bold"))
 
     def _ui(self):
-        h = tk.Frame(self.root, bg="#050507", height=104); h.pack(fill="x"); h.pack_propagate(False)
-        tk.Label(h, text="✧", bg="#050507", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
+        h = tk.Frame(self.root, bg="#0B1022", height=104); h.pack(fill="x"); h.pack_propagate(False)
+        tk.Label(h, text="✧", bg="#0B1022", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
         b = tk.Frame(h, bg="#050507"); b.pack(side="left", pady=17)
         tk.Label(b, text="ANGEL CLIENT", bg="#050507", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
-        tk.Label(b, text="WINGS EDITION  •  JAVA 1.21.11", bg="#050507", fg="#bdbdc8", font=("Segoe UI",9,"bold")).pack(anchor="w")
+        tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#050507", fg="#bdbdc8", font=("Segoe UI",9,"bold")).pack(anchor="w")
         self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
-        self.play = tk.Frame(self.tabs,bg="#101015"); self.visual = tk.Frame(self.tabs,bg="#101015"); self.settings = tk.Frame(self.tabs,bg="#101015")
+        self.play = tk.Frame(self.tabs,bg="#10172B"); self.visual = tk.Frame(self.tabs,bg="#101015"); self.settings = tk.Frame(self.tabs,bg="#101015")
         self.tabs.add(self.play,text="  ИГРАТЬ  "); self.tabs.add(self.visual,text="  VISUALS  "); self.tabs.add(self.settings,text="  НАСТРОЙКИ  ")
         self._play_ui(); self._visual_ui(); self._settings_ui()
         # Angel-themed installation panel with real callback-driven progress.
-        panel = tk.Frame(self.root, bg="#15151c", highlightthickness=1, highlightbackground="#393943")
+        panel = tk.Frame(self.root, bg="#151D35", highlightthickness=1, highlightbackground="#665A9B")
         panel.pack(fill="x", padx=22, pady=(0,8))
         top = tk.Frame(panel, bg="#15151c"); top.pack(fill="x", padx=14, pady=(9,3))
         tk.Label(top, text="༺  ✧  ༻", bg="#15151c", fg="#eeeeF5", font=("Segoe UI Symbol",15)).pack(side="left")
@@ -86,14 +114,14 @@ class AngelLauncher:
         tk.Label(panel, textvariable=self.progress_status, bg="#15151c", fg="#bdbdc8", font=("Segoe UI",9)).pack(anchor="w", padx=18, pady=(0,5))
         self.progress_bar = ttk.Progressbar(panel, style="Angel.Horizontal.TProgressbar", mode="determinate", maximum=100, value=0)
         self.progress_bar.pack(fill="x", padx=18, pady=(0,12))
-        f=tk.Frame(self.root,bg="#09090c"); f.pack(fill="x",padx=24,pady=(0,10))
+        f=tk.Frame(self.root,bg="#080B18"); f.pack(fill="x",padx=24,pady=(0,10))
         self.status_var=tk.StringVar()
         tk.Label(f,textvariable=self.status_var,bg="#09090c",fg="#bcbcc5",font=("Segoe UI",9)).pack(side="left")
         tk.Label(f,text="ANGEL CLIENT • JAVA 1.21.11",bg="#09090c",fg="#696974").pack(side="right")
 
     def _play_ui(self):
         p=self.play
-        hero=tk.Frame(p,bg="#09090d",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
+        hero=tk.Frame(p,bg="#111A32",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
         tk.Label(hero,text="༺✧༻",bg="#09090d",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
         q=tk.Frame(hero,bg="#09090d"); q.pack(side="left",pady=24)
         tk.Label(q,text="ENTER THE WORLD",bg="#09090d",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
@@ -127,7 +155,7 @@ class AngelLauncher:
         items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("COORDINATES","Координаты игрока",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
         for i,(key,desc,default) in enumerate(items):
             v=tk.BooleanVar(value=self.config.get("visuals",{}).get(key,default)); self.visual_vars[key]=v
-            card=tk.Frame(grid,bg="#1a1a21",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
+            card=tk.Frame(grid,bg="#1A2340",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
             tk.Checkbutton(card,text=key,variable=v,bg="#1a1a21",fg="white",selectcolor="#30303a").pack(anchor="w")
             tk.Label(card,text=desc,bg="#1a1a21",fg="#a4a4ae").pack(anchor="w",padx=22)
         grid.columnconfigure(0,weight=1); grid.columnconfigure(1,weight=1)
@@ -157,7 +185,14 @@ class AngelLauncher:
         visuals={k:v.get() for k,v in getattr(self,"visual_vars",{}).items()}
         self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":visuals})
         save_config(self.config)
-        mod_config = {
+        config_dir = MC_DIR / "config"
+        config_dir.mkdir(parents=True, exist_ok=True)
+        mod_config_path = config_dir / "angelclient.json"
+        try:
+            mod_config = json.loads(mod_config_path.read_text(encoding="utf-8")) if mod_config_path.exists() else {}
+        except Exception:
+            mod_config = {}
+        mod_config.update({
             "hud": visuals.get("HUD", True),
             "fullbright": visuals.get("FULLBRIGHT", False),
             "handAura": visuals.get("HAND_AURA", False),
@@ -167,12 +202,13 @@ class AngelLauncher:
             "fps": visuals.get("FPS", True),
             "particles": visuals.get("PARTICLES", True),
             "targetHud": visuals.get("TARGET_HUD", True),
-            "handX": 0.0, "handY": 0.0, "handZ": 0.0,
-            "handRotation": 0.0, "itemScale": 1.0
-        }
-        config_dir = MC_DIR / "config"
-        config_dir.mkdir(parents=True, exist_ok=True)
-        (config_dir / "angelclient.json").write_text(json.dumps(mod_config, ensure_ascii=False, indent=2), encoding="utf-8")
+            "handX": mod_config.get("handX", 0.0),
+            "handY": mod_config.get("handY", 0.0),
+            "handZ": mod_config.get("handZ", 0.0),
+            "handRotation": mod_config.get("handRotation", 0.0),
+            "itemScale": mod_config.get("itemScale", 1.0)
+        })
+        mod_config_path.write_text(json.dumps(mod_config, ensure_ascii=False, indent=2), encoding="utf-8")
         self.status("Настройки сохранены • игровой конфиг обновлён")
 
     def status(self,s):
