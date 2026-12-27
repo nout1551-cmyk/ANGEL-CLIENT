@@ -1,0 +1,22 @@
+package dev.angelclient;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+public final class AngelConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("angelclient.json");
+    public boolean hud = true, fullbright = false, handAura = false, armorHud = true, coordinates = true, fps = true, particles = true;
+    public float handX = 0, handY = 0, handZ = 0, handRotation = 0, itemScale = 1;
+    public static AngelConfig load() {
+        try { if (Files.exists(FILE)) return GSON.fromJson(Files.readString(FILE), AngelConfig.class); }
+        catch (Exception ignored) { }
+        return new AngelConfig();
+    }
+    public void save() {
+        try { Files.createDirectories(FILE.getParent()); Files.writeString(FILE, GSON.toJson(this)); }
+        catch (IOException e) { System.err.println("[ANGEL CLIENT] Config save failed: " + e.getMessage()); }
+    }
+}
