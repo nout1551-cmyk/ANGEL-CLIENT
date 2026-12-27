@@ -1,6 +1,7 @@
 package dev.angelclient.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.angelclient.AngelClient;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,7 +19,7 @@ public abstract class ItemInHandRendererMixin {
     private void angelclient$pushHandTransform(AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swingProgress, ItemStack item, float equipProgress,
             PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
-        if (hand != InteractionHand.MAIN_HAND || AngelClientAccessor.config() == null) return;
+        if (hand != InteractionHand.MAIN_HAND || AngelClient.CONFIG == null) return;
         var config = AngelClientAccessor.config();
         poseStack.pushPose();
         poseStack.translate(clamp(config.handX, -2.0F, 2.0F),
