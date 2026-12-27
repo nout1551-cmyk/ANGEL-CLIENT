@@ -163,7 +163,7 @@ public final class AngelMenu extends Screen {
             if (page == 0 || page == 1) {
                 int[] rows = page == 0 ? new int[]{116,160,204,248,292} : new int[]{116,160,204,248,292,336};
                 int[] ids = page == 0 ? new int[]{0,1,2,8,7} : new int[]{3,4,5,6,10,9};
-                for (int i=0;i<rows.length;i++) if (mx>=x+24 && mx<=x+496 && my>=y+rows[i] && my<=y+rows[i]+38) {
+                for (int i=0;i<rows.length;i++) if (mx>=x+24 && mx<=x+496 && my>=y+rows[i]-scrollOffset && my<=y+rows[i]-scrollOffset+38) {
                     switch (ids[i]) {
                         case 0 -> AngelClient.CONFIG.hud = !AngelClient.CONFIG.hud;
                         case 1 -> AngelClient.CONFIG.armorHud = !AngelClient.CONFIG.armorHud;
@@ -180,14 +180,14 @@ public final class AngelMenu extends Screen {
                     AngelClient.CONFIG.save(); clickSound(); return true;
                 }
             } else if (page == 2) {
-                if (my>=y+307 && my<=y+336) {
+                if (my>=y+307-scrollOffset && my<=y+336-scrollOffset) {
                     if (mx>=x+25 && mx<=x+245) AngelClient.CONFIG.handRotation=0.0F;
                     else if (mx>=x+275 && mx<=x+495) AngelClient.CONFIG.handRotation=90.0F;
                     else return super.mouseClicked(event,doubleClick);
                     AngelClient.CONFIG.save(); clickSound(); return true;
                 }
                 int[] rows={116,151,186,221,256};
-                for(int i=0;i<rows.length;i++) if(my>=y+rows[i] && my<=y+rows[i]+27) {
+                for(int i=0;i<rows.length;i++) if(my>=y+rows[i]-scrollOffset && my<=y+rows[i]-scrollOffset+27) {
                     float direction = mx>=x+459 && mx<=x+484 ? 1.0F : mx>=x+326 && mx<=x+351 ? -1.0F : 0.0F;
                     if(direction==0.0F) return super.mouseClicked(event,doubleClick);
                     float step=i==3?5.0F:0.05F, min=i==4?0.1F:i==3?-90.0F:-2.0F, max=i==4?2.0F:i==3?90.0F:2.0F;
