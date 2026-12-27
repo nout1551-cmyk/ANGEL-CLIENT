@@ -7,6 +7,10 @@ APP_NAME = "ANGEL CLIENT"
 MC_VERSION = "1.21.11"
 REDIRECT_URL = "https://login.live.com/oauth20_desktop.srf"
 JAVA_RUNTIME = "java-runtime-delta"  # Java 21 for Minecraft 1.20.5+
+FABRIC_API_VERSION = "0.141.7+1.21.11"
+def bundled_file(name):
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / "assets" / name
 
 def app_dir():
     base = os.getenv("APPDATA") or str(Path.home())
@@ -205,7 +209,21 @@ class AngelLauncher:
             if not fabric.is_minecraft_version_supported(MC_VERSION):
                 raise RuntimeError("Fabric пока не сообщает поддержку Minecraft "+MC_VERSION+".")
             fabric.install(MC_VERSION,str(MC_DIR),callback=cb,java=java_path)
-            self.root.after(0,lambda:(self.progress_bar.configure(value=100),self.progress_percent.set("100%"),self.status("Готово • Minecraft "+MC_VERSION+" + Fabric установлены"),messagebox.showinfo("ANGEL CLIENT","Minecraft 1.21.11, Java 21 и Fabric успешно установлены.")))
+            # Install the ANGEL Fabric mod bundled into the Windows executable.
+            mods_dir = MC_DIR / "mods"
+            mods_dir.mkdir(parents=True, exist_ok=True)
+            angel_jar = bundled_file("angel-client.jar")
+            if not angel_jar.exists():
+                raise RuntimeError("В сборке отсутствует ANGEL Fabric-мод. Скачай последнюю полную сборку лаунчера.")
+            shutil.copy2(angel_jar, mods_dir / "angel-client.jar")
+            # Fabric API is a required runtime dependency of ANGEL CLIENT.
+            api_jar = mods_dir / f"fabric-api-{FABRIC_API_VERSION}.jar"
+            if not api_jar.exists():
+                self.root.after(0,lambda:self.status("Загрузка Fabric API…"))
+                api_url = f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{FABRIC_API_VERSION}/fabric-api-{FABRIC_API_VERSION}.jar"
+                with urllib.request.urlopen(api_url, timeout=90) as response, open(api_jar, "wb") as target:
+                    shutil.copyfileobj(response, target)
+            self.root.after(0,lambda:(self.progress_bar.configure(value=100),self.progress_percent.set("100%"),self.status("Готово • Minecraft + Fabric + ANGEL CLIENT установлены"),messagebox.showinfo("ANGEL CLIENT","Minecraft 1.21.11, Java 21, Fabric, Fabric API и ANGEL CLIENT успешно установлены.")))
         self.background(work,"Подготовка установки…")
 
     def microsoft_login(self):
