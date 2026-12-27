@@ -26,15 +26,27 @@ public final class AngelMenu extends Screen {
             toggle(g,x,y,175,"HAND AURA","Косметические частицы вокруг руки",5);
             toggle(g,x,y,217,"PARTICLES","Частицы ауры",6);
         } else {
-            g.drawString(font,"Редактор руки и предметов",x+25,y+103,0xFFFFE7B0);
-            g.drawString(font,"Смещение X / Y / Z и поворот до 90°",x+25,y+126,0xFFCFD7E8);
-            g.drawString(font,"Рендерное смещение ещё не подключено.",x+25,y+148,0xFFFFC078);
-            g.drawString(font,"Не показываю фиктивные ползунки как рабочие.",x+25,y+170,0xFFFFC078);
+            g.drawString(font,"ПЕРЕМЕЩЕНИЕ ПРЕДМЕТА В ОСНОВНОЙ РУКЕ",x+25,y+84,0xFFFFE7B0);
+            handControl(g,x,y,106,"X",AngelClient.CONFIG.handX,0.05F);
+            handControl(g,x,y,134,"Y",AngelClient.CONFIG.handY,0.05F);
+            handControl(g,x,y,162,"Z",AngelClient.CONFIG.handZ,0.05F);
+            handControl(g,x,y,190,"ПОВОРОТ",AngelClient.CONFIG.handRotation,5.0F);
+            handControl(g,x,y,218,"МАСШТАБ",AngelClient.CONFIG.itemScale,0.05F);
+            g.drawCenteredString(font,"Изменения применяются сразу • Сохраняются автоматически",width/2,y+258,0xFF9CAAC4);
         }
         g.drawCenteredString(font,"Right Shift — закрыть меню  •  Настройки сохраняются",width/2,y+267,0xFF7F8BA5);
         super.render(g,mx,my,delta);
     }
     private void tab(GuiGraphics g,int x,int y,int w,String s,int p){g.fill(x,y,x+w,y+22,page==p?ACCENT:CARD);g.drawCenteredString(font,s,x+w/2,y+7,page==p?0xFF111827:0xFFE7ECF5);}
+    private void handControl(GuiGraphics g,int x,int y,int yy,String name,float value,float step){
+        g.fill(x+24,y+yy,x+386,y+yy+24,CARD);
+        g.drawString(font,name,x+34,y+yy+8,0xFFF4F6FC);
+        g.fill(x+284,y+yy+3,x+310,y+yy+21,0xFF39445A);
+        g.drawCenteredString(font,"-",x+297,y+yy+8,0xFFFFFFFF);
+        g.drawCenteredString(font,String.format(java.util.Locale.ROOT,"%.2f",value),x+337,y+yy+8,0xFFFFE7B0);
+        g.fill(x+364,y+yy+3,x+390,y+yy+21,ACCENT);
+        g.drawCenteredString(font,"+",x+377,y+yy+8,0xFF111827);
+    }
     private void toggle(GuiGraphics g,int x,int y,int yy,String title,String sub,int id){
         boolean on=switch(id){
             case 0->AngelClient.CONFIG.hud; case 1->AngelClient.CONFIG.armorHud;
@@ -70,11 +82,32 @@ public final class AngelMenu extends Screen {
                 else if(hit(mx,my,x+24,y+175,34))AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;
                 else if(hit(mx,my,x+24,y+217,34))AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;
                 else return super.mouseClicked(event,doubleClick);
+            } else if(page==2){
+                int[] rows={106,134,162,190,218};
+                boolean changed=false;
+                for(int i=0;i<rows.length;i++){
+                    if(my>=y+rows[i]&&my<=y+rows[i]+24){
+                        float step=i==3?5.0F:0.05F;
+                        float direction=mx>=x+364?1.0F:mx>=x+284&&mx<=x+310?-1.0F:0.0F;
+                        if(direction==0.0F) return super.mouseClicked(event,doubleClick);
+                        float delta=step*direction;
+                        switch(i){
+                            case 0->AngelClient.CONFIG.handX=clamp(AngelClient.CONFIG.handX+delta,-2.0F,2.0F);
+                            case 1->AngelClient.CONFIG.handY=clamp(AngelClient.CONFIG.handY+delta,-2.0F,2.0F);
+                            case 2->AngelClient.CONFIG.handZ=clamp(AngelClient.CONFIG.handZ+delta,-2.0F,2.0F);
+                            case 3->AngelClient.CONFIG.handRotation=clamp(AngelClient.CONFIG.handRotation+delta,-90.0F,90.0F);
+                            case 4->AngelClient.CONFIG.itemScale=clamp(AngelClient.CONFIG.itemScale+delta,0.1F,2.0F);
+                        }
+                        changed=true; break;
+                    }
+                }
+                if(!changed) return super.mouseClicked(event,doubleClick);
             } else return super.mouseClicked(event,doubleClick);
             AngelClient.CONFIG.save();return true;
         }
         return super.mouseClicked(event,doubleClick);
     }
+    private float clamp(float value,float min,float max){return Math.max(min,Math.min(max,value));}
     private boolean hit(double mx,double my,int x,int y,int h){return mx>=x&&mx<=x+362&&my>=y&&my<=y+h;}
     @Override public boolean isPauseScreen(){return false;}
 }
