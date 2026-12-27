@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   build-launcher:
@@ -37,13 +38,42 @@ jobs:
       - name: Build standalone launcher
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --add-data "launcher/assets/angel-client.jar;assets" --name "ANGEL CLIENT" launcher/main.py
+      - name: Verify standalone EXE
+        shell: pwsh
+        run: |
+          $exe = Get-Item "dist/ANGEL CLIENT.exe"
+          if ($exe.Length -lt 1000000) { throw "EXE is unexpectedly small; refusing to publish." }
+          if (-not (Test-Path "launcher/assets/angel-client.jar")) { throw "Bundled ANGEL mod is missing." }
+          Write-Host "Verified EXE: $($exe.Length) bytes"
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: ANGEL-CLIENT-Windows
           path: dist/ANGEL CLIENT.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
+      - name: Keep only latest successful build artifacts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const artifactName of ["ANGEL-CLIENT-Windows", "ANGEL-CLIENT-Fabric-Mod-1.21.11"]) {
+              const response = await github.rest.actions.listArtifactsForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100
+              });
+              const matches = response.data.artifacts
+                .filter(a => a.name === artifactName && !a.expired)
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+              for (const old of matches.slice(1)) {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: old.id
+                });
+                core.info("Deleted superseded artifact " + old.name + " #" + old.id);
+              }
+            }
 
   build-fabric-mod:
     runs-on: windows-latest
@@ -61,10 +91,17 @@ jobs:
           gradle-version: "9.2.1"
       - name: Build Fabric mod
         run: gradle --no-daemon clean build remapJar
+      - name: Verify Fabric mod JAR
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem "build/libs/*-remapped.jar" | Select-Object -First 1
+          if (-not $jar) { throw "Remapped Fabric mod JAR was not produced." }
+          jar tf $jar.FullName | Select-String -SimpleMatch "fabric.mod.json" -ErrorAction Stop | Out-Null
+          Write-Host "Verified Fabric mod: $($jar.Name)"
       - name: Upload Fabric mod
         uses: actions/upload-artifact@v4
         with:
           name: ANGEL-CLIENT-Fabric-Mod-1.21.11
           path: build/libs/*-remapped.jar
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
