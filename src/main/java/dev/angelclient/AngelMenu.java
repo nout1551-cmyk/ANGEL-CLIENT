@@ -1,6 +1,7 @@
 package dev.angelclient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 public final class AngelMenu extends Screen {
     private static final int PANEL=0xE8101422, CARD=0xFF1B2335, ACCENT=0xFFFFC64A;
@@ -44,7 +45,9 @@ public final class AngelMenu extends Screen {
         g.fill(x+342,y+yy+8,x+374,y+yy+26,on?ACCENT:0xFF566176);
         g.drawCenteredString(font,on?"ON":"OFF",x+358,y+yy+13,0xFF111827);
     }
-    @Override public boolean mouseClicked(double mx,double my,int b){
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick){
+        double mx=event.x(), my=event.y();
+        int b=event.button();
         int x=width/2-205,y=height/2-145;
         if(b==0){
             if(my>=y+58&&my<=y+80){
