@@ -1,24 +1,18 @@
 package dev.angelclient;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 
 public final class AngelClient implements ClientModInitializer {
     public static AngelConfig CONFIG;
@@ -36,7 +30,7 @@ public final class AngelClient implements ClientModInitializer {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             Minecraft client = Minecraft.getInstance();
-            if (!world.isClientSide() || player != client.player || !CONFIG.hitEffects) return InteractionResult.PASS;
+            if (player != client.player || !CONFIG.hitEffects) return InteractionResult.PASS;
             if (client.level != null) {
                 double px = entity.getX(), py = entity.getY() + entity.getBbHeight() * 0.55, pz = entity.getZ();
                 for (int i = 0; i < 8; i++) {
@@ -45,7 +39,7 @@ public final class AngelClient implements ClientModInitializer {
                             Math.cos(angle) * 0.12, 0.05, Math.sin(angle) * 0.12);
                 }
             }
-            if (CONFIG.menuSounds) player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.45F, 1.55F);
+            player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.45F, 1.55F);
             return InteractionResult.PASS;
         });
 
