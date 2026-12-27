@@ -9,9 +9,13 @@ public final class AngelConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("angelclient.json");
     public boolean hud = true, fullbright = false, handAura = false, playerEsp = false, armorHud = true, coordinates = true, fps = true, particles = true, targetHud = true;
+    public boolean menuSounds = true, hitEffects = true;
     public float handX = 0, handY = 0, handZ = 0, handRotation = 0, itemScale = 1;
     public static AngelConfig load() {
-        try { if (Files.exists(FILE)) return GSON.fromJson(Files.readString(FILE), AngelConfig.class); }
+        try { if (Files.exists(FILE)) {
+            AngelConfig config = GSON.fromJson(Files.readString(FILE), AngelConfig.class);
+            return config == null ? new AngelConfig() : config;
+        } }
         catch (Exception ignored) { }
         return new AngelConfig();
     }
