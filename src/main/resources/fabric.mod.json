@@ -6,6 +6,7 @@
   "description": "ANGEL cosmic visual client-side utilities.",
   "environment": "client",
   "entrypoints": { "client": ["dev.angelclient.AngelClient"] },
+  "mixins": ["angelclient.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "~1.21.11",
