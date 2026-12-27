@@ -58,11 +58,11 @@ public final class AngelMenu extends Screen {
                 return true;
             }
             if(page==0){
-                if(hit(mx,my,x+24,y+88,34))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
-                else if(hit(mx,my,x+24,y+127,34))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
-                else if(hit(mx,my,x+24,y+166,34))AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;
-                else if(hit(mx,my,x+24,y+205,34))AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;
-                else if(hit(mx,my,x+24,y+244,34))AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;
+                if(hit(mx,my,x+24,y+84,34))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
+                else if(hit(mx,my,x+24,y+120,34))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
+                else if(hit(mx,my,x+24,y+156,34))AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;
+                else if(hit(mx,my,x+24,y+192,34))AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;
+                else if(hit(mx,my,x+24,y+228,34))AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;
                 else return super.mouseClicked(event,doubleClick);
             } else if(page==1){
                 if(hit(mx,my,x+24,y+91,34))AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;
