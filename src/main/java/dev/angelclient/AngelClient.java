@@ -21,7 +21,7 @@ public final class AngelClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Poll GLFW directly as a reliable fallback for Right Shift across Minecraft input screens.
-            boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+            boolean rightShiftDown = GLFW.glfwGetKey(GLFW.glfwGetCurrentContext(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
             if (rightShiftDown && !rightShiftWasDown) {
                 if (client.screen instanceof AngelMenu) client.setScreen(null);
                 else client.setScreen(new AngelMenu());
