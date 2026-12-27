@@ -46,7 +46,7 @@ public final class AngelMenu extends Screen {
         pill(g, x + 186, y + 52, 148, 29, "VISUALS", page == 1, mx, my);
         pill(g, x + 352, y + 52, 148, 29, "HAND", page == 2, mx, my);
 
-        g.enableScissor(x + 12, y + 104, x + 508, y + 366);
+        g.enableScissor(x + 12, y + 104, x + 508, y + 330);
         if (page == 0) {
             g.drawString(font, "ИНТЕРФЕЙС И ИНФОРМАЦИЯ", x + 25, y + 96, 0xFFC9FFD8);
             toggle(g, x, y, 116 - scrollOffset, "ANGEL HUD", "Космическая панель статуса", 0, mx, my);
@@ -71,7 +71,7 @@ public final class AngelMenu extends Screen {
             handControl(g, x, y, 256 - scrollOffset, "МАСШТАБ", AngelClient.CONFIG.itemScale, mx, my);
             pill(g, x + 25, y + 307 - scrollOffset, 220, 29, "ВЕРТИКАЛЬНО  0°", AngelClient.CONFIG.handRotation < 45, mx, my);
             pill(g, x + 275, y + 307 - scrollOffset, 220, 29, "ГОРИЗОНТАЛЬНО  90°", AngelClient.CONFIG.handRotation >= 45, mx, my);
-            g.drawCenteredString(font, "Поворот вокруг точки хвата предмета", width / 2, y + 354, 0xFF91B99B);
+            g.drawCenteredString(font, "Поворот вокруг точки хвата предмета", width / 2, y + 354 - scrollOffset, 0xFF91B99B);
         }
         rounded(g, x + 20, y + 378, x + 500, y + 379, 0x55408050, 1);
         g.drawCenteredString(font, "RIGHT SHIFT  •  ЗАКРЫТЬ МЕНЮ", width / 2, y + 390, 0xFF82A88D);
@@ -204,9 +204,9 @@ public final class AngelMenu extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         int x = width / 2 - 260, y = height / 2 - 205;
-        if (mouseX < x + 12 || mouseX > x + 508 || mouseY < y + 104 || mouseY > y + 366)
+        if (mouseX < x + 12 || mouseX > x + 508 || mouseY < y + 104 || mouseY > y + 330)
             return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
-        int maxScroll = page == 1 ? 44 : page == 2 ? 52 : 20;
+        int maxScroll = page == 1 ? 44 : page == 2 ? 24 : 0;
         int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int)Math.signum(verticalAmount) * 18));
         if (next != scrollOffset) { scrollOffset = next; return true; }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
