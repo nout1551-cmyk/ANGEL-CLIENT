@@ -1,4 +1,4 @@
-import json, os, threading, subprocess, uuid, webbrowser, hashlib
+import json, os, threading, subprocess, uuid, webbrowser, hashlib, shutil, sys, urllib.request
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -212,6 +212,12 @@ class AngelLauncher:
             # Install the ANGEL Fabric mod bundled into the Windows executable.
             mods_dir = MC_DIR / "mods"
             mods_dir.mkdir(parents=True, exist_ok=True)
+            # Remove superseded ANGEL and Fabric API jars before installing current versions.
+            for stale in list(mods_dir.glob("angel-client*.jar")) + list(mods_dir.glob("fabric-api-*.jar")):
+                try:
+                    stale.unlink()
+                except OSError:
+                    pass
             angel_jar = bundled_file("angel-client.jar")
             if not angel_jar.exists():
                 raise RuntimeError("В сборке отсутствует ANGEL Fabric-мод. Скачай последнюю полную сборку лаунчера.")
