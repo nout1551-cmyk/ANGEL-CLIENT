@@ -249,7 +249,15 @@ class AngelLauncher:
             candidates=[v["id"] for v in versions if v["id"].startswith("fabric-loader-") and MC_VERSION in v["id"]]
             if not candidates: raise RuntimeError("Fabric ещё не установлен. Нажми «Установить / обновить».")
             cmd=mcl.command.get_minecraft_command(candidates[-1],str(MC_DIR),options)
-            subprocess.Popen(cmd,cwd=str(MC_DIR))
+            # Launch the game without opening an extra Windows console window.
+            popen_kwargs = {"cwd": str(MC_DIR)}
+            if os.name == "nt":
+                popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+                startupinfo = subprocess.STARTUPINFO()
+                startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                startupinfo.wShowWindow = 0
+                popen_kwargs["startupinfo"] = startupinfo
+            subprocess.Popen(cmd, **popen_kwargs)
             self.root.after(0,lambda:self.status("Minecraft запускается…"))
         self.background(work,"Запуск Minecraft…")
 
