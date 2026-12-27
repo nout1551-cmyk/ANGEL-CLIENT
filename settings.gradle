@@ -1,8 +1,22 @@
 pluginManagement {
-    repositories { maven { url = "https://maven.fabricmc.net/" }; gradlePluginPortal(); mavenCentral() }
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "net.fabricmc.fabric-loom-remap") {
+                useModule("net.fabricmc:fabric-loom:${requested.version}")
+            }
+        }
+    }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { mavenCentral(); maven { url = "https://maven.fabricmc.net/" } }
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.fabricmc.net/" }
+    }
 }
 rootProject.name = "angel-client-mod"
