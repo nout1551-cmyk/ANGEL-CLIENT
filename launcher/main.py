@@ -1,4 +1,4 @@
-import json, os, sys, threading, subprocess, uuid, webbrowser, hashlib
+import json, os, threading, subprocess, uuid, webbrowser, hashlib
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox, simpledialog
 APP_NAME = "ANGEL CLIENT"
 MC_VERSION = "1.21.11"
 REDIRECT_URL = "https://login.live.com/oauth20_desktop.srf"
+JAVA_RUNTIME = "java-runtime-delta"  # Java 21 for Minecraft 1.20.5+
 
 def app_dir():
     base = os.getenv("APPDATA") or str(Path.home())
@@ -31,11 +32,12 @@ class AngelLauncher:
     def __init__(self, root):
         self.root = root
         self.root.title("ANGEL CLIENT")
-        self.root.geometry("940x650")
-        self.root.minsize(850, 600)
+        self.root.geometry("940x700")
+        self.root.minsize(850, 650)
         self.root.configure(bg="#09090c")
         self.config = load_config()
         self.account = None
+        self._progress_max = 0
         self._style()
         self._ui()
         self.status("Готов • Minecraft Java " + MC_VERSION)
@@ -47,6 +49,7 @@ class AngelLauncher:
         s.configure("TNotebook", background="#09090c", borderwidth=0)
         s.configure("TNotebook.Tab", background="#1a1a20", foreground="#ddd", padding=(18, 9), font=("Segoe UI", 10, "bold"))
         s.map("TNotebook.Tab", background=[("selected", "#f2f2f2")], foreground=[("selected", "#111")])
+        s.configure("Angel.Horizontal.TProgressbar", troughcolor="#292932", background="#f2f2f2", bordercolor="#292932", lightcolor="#f2f2f2", darkcolor="#d8d8e0", thickness=13)
 
     def label(self, parent, text, size=10, color="#c9c9d0", bold=False):
         return tk.Label(parent, text=text, bg=parent["bg"], fg=color, font=("Segoe UI", size, "bold" if bold else "normal"))
@@ -59,26 +62,38 @@ class AngelLauncher:
 
     def _ui(self):
         h = tk.Frame(self.root, bg="#050507", height=104); h.pack(fill="x"); h.pack_propagate(False)
-        tk.Label(h, text="✦", bg="#050507", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
+        tk.Label(h, text="✧", bg="#050507", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
         b = tk.Frame(h, bg="#050507"); b.pack(side="left", pady=17)
         tk.Label(b, text="ANGEL CLIENT", bg="#050507", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
-        tk.Label(b, text="BLACK / WHITE EDITION  •  JAVA 1.21.11", bg="#050507", fg="#9d9da8", font=("Segoe UI",9,"bold")).pack(anchor="w")
-        self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=18)
+        tk.Label(b, text="WINGS EDITION  •  JAVA 1.21.11", bg="#050507", fg="#bdbdc8", font=("Segoe UI",9,"bold")).pack(anchor="w")
+        self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
         self.play = tk.Frame(self.tabs,bg="#101015"); self.visual = tk.Frame(self.tabs,bg="#101015"); self.settings = tk.Frame(self.tabs,bg="#101015")
         self.tabs.add(self.play,text="  ИГРАТЬ  "); self.tabs.add(self.visual,text="  VISUALS  "); self.tabs.add(self.settings,text="  НАСТРОЙКИ  ")
         self._play_ui(); self._visual_ui(); self._settings_ui()
-        f=tk.Frame(self.root,bg="#09090c"); f.pack(fill="x",padx=24,pady=(0,15))
+        # Angel-themed installation panel with real callback-driven progress.
+        panel = tk.Frame(self.root, bg="#15151c", highlightthickness=1, highlightbackground="#393943")
+        panel.pack(fill="x", padx=22, pady=(0,8))
+        top = tk.Frame(panel, bg="#15151c"); top.pack(fill="x", padx=14, pady=(9,3))
+        tk.Label(top, text="༺  ✧  ༻", bg="#15151c", fg="#eeeeF5", font=("Segoe UI Symbol",15)).pack(side="left")
+        tk.Label(top, text="  ANGEL INSTALLATION", bg="#15151c", fg="#f0f0f5", font=("Segoe UI",9,"bold")).pack(side="left")
+        self.progress_percent = tk.StringVar(value="0%")
+        tk.Label(top, textvariable=self.progress_percent, bg="#15151c", fg="#d8d8e0", font=("Segoe UI",9,"bold")).pack(side="right")
+        self.progress_status = tk.StringVar(value="Ожидание установки")
+        tk.Label(panel, textvariable=self.progress_status, bg="#15151c", fg="#bdbdc8", font=("Segoe UI",9)).pack(anchor="w", padx=18, pady=(0,5))
+        self.progress_bar = ttk.Progressbar(panel, style="Angel.Horizontal.TProgressbar", mode="determinate", maximum=100, value=0)
+        self.progress_bar.pack(fill="x", padx=18, pady=(0,12))
+        f=tk.Frame(self.root,bg="#09090c"); f.pack(fill="x",padx=24,pady=(0,10))
         self.status_var=tk.StringVar()
         tk.Label(f,textvariable=self.status_var,bg="#09090c",fg="#bcbcc5",font=("Segoe UI",9)).pack(side="left")
-        tk.Label(f,text="ANGEL CLIENT • PREVIEW",bg="#09090c",fg="#696974").pack(side="right")
+        tk.Label(f,text="ANGEL CLIENT • JAVA 1.21.11",bg="#09090c",fg="#696974").pack(side="right")
 
     def _play_ui(self):
         p=self.play
         hero=tk.Frame(p,bg="#09090d",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
-        tk.Label(hero,text="✧",bg="#09090d",fg="white",font=("Segoe UI Symbol",46)).pack(side="left",padx=25)
+        tk.Label(hero,text="༺✧༻",bg="#09090d",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
         q=tk.Frame(hero,bg="#09090d"); q.pack(side="left",pady=24)
         tk.Label(q,text="ENTER THE WORLD",bg="#09090d",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
-        tk.Label(q,text="Твой Minecraft. Твои правила. Твой стиль.",bg="#09090d",fg="#aaaab4").pack(anchor="w",pady=5)
+        tk.Label(q,text="Светлые крылья. Твой Minecraft.",bg="#09090d",fg="#aaaab4").pack(anchor="w",pady=5)
         form=tk.Frame(p,bg="#101015"); form.pack(fill="x",padx=30)
         self.mode=tk.StringVar(value=self.config.get("mode","offline"))
         self.nick=tk.StringVar(value=self.config.get("nickname","AngelPlayer"))
@@ -102,7 +117,7 @@ class AngelLauncher:
     def _visual_ui(self):
         p=self.visual
         self.label(p,"VISUAL MODULES",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,4))
-        self.label(p,"Сохранение профиля визуальных настроек. Игровые эффекты требуют отдельного Fabric-мода.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
+        self.label(p,"Профиль визуальных настроек. Игровые эффекты требуют отдельного Fabric-мода.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
         grid=tk.Frame(p,bg="#101015"); grid.pack(fill="both",expand=True,padx=24)
         self.visual_vars={}
         items=[("HUD","Панель ANGEL и координаты",True),("FPS","Счётчик FPS",True),("FULLBRIGHT","Повышенная яркость",False),("GLOW","Контурное свечение",False),("ESP","Метки сущностей",False),("PARTICLES","Частицы",True),("CROSSHAIR","Настраиваемый прицел",False),("WAYPOINTS","Метки координат",False)]
@@ -112,7 +127,7 @@ class AngelLauncher:
             tk.Checkbutton(card,text=key,variable=v,bg="#1a1a21",fg="white",selectcolor="#30303a").pack(anchor="w")
             tk.Label(card,text=desc,bg="#1a1a21",fg="#a4a4ae").pack(anchor="w",padx=22)
         grid.columnconfigure(0,weight=1); grid.columnconfigure(1,weight=1)
-        self.label(p,"Важно: переключатели сохраняют профиль, но ESP/Glow/Fullbright и прочие игровые эффекты пока не реализованы в моде.",9,"#d0b77a").pack(anchor="w",padx=28,pady=12)
+        self.label(p,"Важно: ESP/Glow/Fullbright и прочие игровые эффекты пока не реализованы в моде.",9,"#d0b77a").pack(anchor="w",padx=28,pady=12)
         self.button(p,"СОХРАНИТЬ VISUALS",self.save).pack(anchor="w",padx=28)
 
     def _settings_ui(self):
@@ -138,26 +153,60 @@ class AngelLauncher:
         self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":{k:v.get() for k,v in getattr(self,"visual_vars",{}).items()}})
         save_config(self.config); self.status("Настройки сохранены")
 
-    def status(self,s): self.status_var.set(s); self.root.update_idletasks()
+    def status(self,s):
+        self.status_var.set(s)
+        self.progress_status.set(s)
+        self.root.update_idletasks()
+
+    def _make_callback(self):
+        def set_status(value):
+            value=str(value)
+            self.root.after(0,lambda value=value:self.status(value))
+        def set_max(value):
+            self._progress_max=max(0,int(value))
+            self.root.after(0,lambda:self.progress_bar.configure(maximum=max(1,self._progress_max),value=0))
+            self.root.after(0,lambda:self.progress_percent.set("0%"))
+        def set_progress(value):
+            value=max(0,int(value))
+            maximum=self._progress_max
+            percent=min(100,int(value*100/maximum)) if maximum else 0
+            self.root.after(0,lambda percent=percent:self.progress_bar.configure(value=percent))
+            self.root.after(0,lambda percent=percent:self.progress_percent.set(f"{percent}%"))
+        return {"setStatus":set_status,"setProgress":set_progress,"setMax":set_max}
 
     def background(self,fn,msg):
-        self.save(); self.play_btn.configure(state="disabled"); self.install_btn.configure(state="disabled"); self.status(msg)
+        self.save()
+        self.play_btn.configure(state="disabled"); self.install_btn.configure(state="disabled")
+        self.progress_bar.configure(value=0); self.progress_percent.set("0%")
+        self.status(msg)
         def run():
-            try: fn()
-            except Exception as e: self.root.after(0,lambda:messagebox.showerror("ANGEL CLIENT",str(e)))
-            finally: self.root.after(0,lambda:(self.play_btn.configure(state="normal"),self.install_btn.configure(state="normal")))
+            try:
+                fn()
+            except Exception as e:
+                error=str(e) or repr(e)
+                self.root.after(0,lambda error=error:(self.status("Ошибка установки — смотри подробности"),messagebox.showerror("ANGEL CLIENT — ошибка",error)))
+            finally:
+                self.root.after(0,lambda:(self.play_btn.configure(state="normal"),self.install_btn.configure(state="normal")))
         threading.Thread(target=run,daemon=True).start()
 
     def install(self):
         def work():
             import minecraft_launcher_lib as mcl
-            cb={"setStatus":lambda s:self.root.after(0,lambda:self.status(str(s))),"setProgress":lambda v:None,"setMax":lambda v:None}
-            self.root.after(0,lambda:self.status("Загрузка Minecraft "+MC_VERSION+"…"))
+            cb=self._make_callback()
+            self.root.after(0,lambda:self.status("Этап 1/3 • Проверка и загрузка Minecraft "+MC_VERSION))
             mcl.install.install_minecraft_version(MC_VERSION,str(MC_DIR),callback=cb)
-            self.root.after(0,lambda:self.status("Установка Fabric…"))
-            mcl.mod_loader.get_mod_loader("fabric").install(MC_VERSION,str(MC_DIR))
-            self.root.after(0,lambda:messagebox.showinfo("ANGEL CLIENT","Minecraft и Fabric установлены."))
-        self.background(work,"Установка Minecraft…")
+            self.root.after(0,lambda:self.status("Этап 2/3 • Загрузка встроенной Java 21"))
+            mcl.runtime.install_jvm_runtime(JAVA_RUNTIME,str(MC_DIR),callback=cb)
+            java_path=mcl.runtime.get_executable_path(JAVA_RUNTIME,str(MC_DIR))
+            if not java_path or not Path(java_path).exists():
+                raise RuntimeError("Не удалось найти встроенную Java 21 после загрузки. Нажми «Установить / обновить» ещё раз.")
+            self.root.after(0,lambda:self.status("Этап 3/3 • Установка Fabric (Java 21 найдена)"))
+            fabric=mcl.mod_loader.get_mod_loader("fabric")
+            if not fabric.is_minecraft_version_supported(MC_VERSION):
+                raise RuntimeError("Fabric пока не сообщает поддержку Minecraft "+MC_VERSION+".")
+            fabric.install(MC_VERSION,str(MC_DIR),callback=cb,java=java_path)
+            self.root.after(0,lambda:(self.progress_bar.configure(value=100),self.progress_percent.set("100%"),self.status("Готово • Minecraft "+MC_VERSION+" + Fabric установлены"),messagebox.showinfo("ANGEL CLIENT","Minecraft 1.21.11, Java 21 и Fabric успешно установлены.")))
+        self.background(work,"Подготовка установки…")
 
     def microsoft_login(self):
         cid=self.client_id.get().strip()
