@@ -121,17 +121,17 @@ class AngelLauncher:
     def _visual_ui(self):
         p=self.visual
         self.label(p,"VISUAL MODULES",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,4))
-        self.label(p,"Профиль визуальных настроек. Игровые эффекты требуют отдельного Fabric-мода.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
+        self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
         grid=tk.Frame(p,bg="#101015"); grid.pack(fill="both",expand=True,padx=24)
         self.visual_vars={}
-        items=[("HUD","Панель ANGEL и координаты",True),("FPS","Счётчик FPS",True),("FULLBRIGHT","Повышенная яркость",False),("GLOW","Контурное свечение",False),("ESP","Метки сущностей",False),("PARTICLES","Частицы",True),("CROSSHAIR","Настраиваемый прицел",False),("WAYPOINTS","Метки координат",False)]
+        items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
         for i,(key,desc,default) in enumerate(items):
             v=tk.BooleanVar(value=self.config.get("visuals",{}).get(key,default)); self.visual_vars[key]=v
             card=tk.Frame(grid,bg="#1a1a21",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
             tk.Checkbutton(card,text=key,variable=v,bg="#1a1a21",fg="white",selectcolor="#30303a").pack(anchor="w")
             tk.Label(card,text=desc,bg="#1a1a21",fg="#a4a4ae").pack(anchor="w",padx=22)
         grid.columnconfigure(0,weight=1); grid.columnconfigure(1,weight=1)
-        self.label(p,"Важно: ESP/Glow/Fullbright и прочие игровые эффекты пока не реализованы в моде.",9,"#d0b77a").pack(anchor="w",padx=28,pady=12)
+        self.label(p,"Параметры записываются в конфиг Fabric-мода и применяются при запуске игры.",9,"#d0b77a").pack(anchor="w",padx=28,pady=12)
         self.button(p,"СОХРАНИТЬ VISUALS",self.save).pack(anchor="w",padx=28)
 
     def _settings_ui(self):
@@ -154,8 +154,26 @@ class AngelLauncher:
         self.login_btn.configure(state="normal" if ms else "disabled")
 
     def save(self):
-        self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":{k:v.get() for k,v in getattr(self,"visual_vars",{}).items()}})
-        save_config(self.config); self.status("Настройки сохранены")
+        visuals={k:v.get() for k,v in getattr(self,"visual_vars",{}).items()}
+        self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":visuals})
+        save_config(self.config)
+        mod_config = {
+            "hud": visuals.get("HUD", True),
+            "fullbright": visuals.get("FULLBRIGHT", False),
+            "handAura": visuals.get("HAND_AURA", False),
+            "playerEsp": visuals.get("PLAYER_ESP", False),
+            "armorHud": visuals.get("ARMOR_HUD", True),
+            "coordinates": True,
+            "fps": visuals.get("FPS", True),
+            "particles": visuals.get("PARTICLES", True),
+            "targetHud": visuals.get("TARGET_HUD", True),
+            "handX": 0.0, "handY": 0.0, "handZ": 0.0,
+            "handRotation": 0.0, "itemScale": 1.0
+        }
+        config_dir = MC_DIR / "config"
+        config_dir.mkdir(parents=True, exist_ok=True)
+        (config_dir / "angelclient.json").write_text(json.dumps(mod_config, ensure_ascii=False, indent=2), encoding="utf-8")
+        self.status("Настройки сохранены • игровой конфиг обновлён")
 
     def status(self,s):
         self.status_var.set(s)
