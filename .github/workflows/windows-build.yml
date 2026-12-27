@@ -10,10 +10,22 @@ permissions:
 
 jobs:
   build-launcher:
+    needs: build-fabric-mod
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download ANGEL Fabric mod
+        uses: actions/download-artifact@v4
+        with:
+          name: ANGEL-CLIENT-Fabric-Mod-1.21.11
+          path: launcher/assets
+      - name: Rename Fabric mod for bundling
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem launcher/assets/*.jar | Select-Object -First 1
+          if (-not $jar) { throw "Fabric mod JAR artifact not found" }
+          Copy-Item $jar.FullName launcher/assets/angel-client.jar -Force
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -24,7 +36,7 @@ jobs:
           pip install -r requirements.txt
       - name: Build standalone launcher
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name "ANGEL CLIENT" launcher/main.py
+          pyinstaller --noconfirm --clean --onefile --windowed --add-data "launcher/assets/angel-client.jar;assets" --name "ANGEL CLIENT" launcher/main.py
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
