@@ -1,73 +1,88 @@
 package dev.angelclient;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 public final class AngelMenu extends Screen {
-    private static final int PANEL = 0xEF10172A;
-    private static final int CARD = 0xFF1B2942;
-    private static final int ACCENT = 0xFFB9A7FF;
-    private static final int TEXT = 0xFFF2F2FF;
+    private static final int PANEL = 0xF20D1428;
+    private static final int CARD = 0xE91A2944;
+    private static final int ACCENT = 0xFFBDA8FF;
+    private static final int CYAN = 0xFF70DDF5;
+    private static final int TEXT = 0xFFF4F3FF;
     private int page = 0;
+    private long openedAt;
 
     public AngelMenu() { super(Component.literal("ANGEL CLIENT")); }
+
+    private void clickSound() {
+        if (AngelClient.CONFIG != null && AngelClient.CONFIG.menuSounds) {
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.72F, 1.28F));
+        }
+    }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
         long time = System.currentTimeMillis();
+        if (openedAt == 0) openedAt = time;
         renderCosmicBackdrop(g, time);
-        int x = width / 2 - 225, y = height / 2 - 170;
-        g.fill(x - 2, y - 2, x + 227, y + 342, 0x663B4A78);
-        g.fill(x, y, x + 450, y + 340, PANEL);
-        g.fill(x, y, x + 450, y + 2, ACCENT);
-        g.fill(x, y + 2, x + 450, y + 3, 0xFF6BDFFF);
+        int x = width / 2 - 260, y = height / 2 - 205;
+        rounded(g, x - 3, y - 3, x + 523, y + 413, 0x665D69B5, 16);
+        rounded(g, x, y, x + 520, y + 410, PANEL, 15);
+        rounded(g, x + 2, y + 2, x + 518, y + 4, ACCENT, 2);
 
-        g.drawString(font, "✦", x + 22, y + 17, 0xFFB9A7FF);
+        g.drawString(font, "✦", x + 22, y + 17, ACCENT);
         g.drawString(font, "ANGEL CLIENT", x + 42, y + 14, TEXT);
-        g.drawString(font, "COSMIC EDITION  /  1.21.11", x + 42, y + 28, 0xFF9BAACB);
-        g.drawString(font, "✧", x + 415, y + 17, 0xFF6BDFFF);
+        g.drawString(font, "COSMIC EXPERIENCE  •  1.21.11", x + 42, y + 28, 0xFF9BAACB);
+        g.drawString(font, "✧", x + 486, y + 18, CYAN);
 
-        tab(g, x + 20, y + 52, 126, "HUD", 0);
-        tab(g, x + 162, y + 52, 126, "VISUALS", 1);
-        tab(g, x + 304, y + 52, 126, "HAND", 2);
+        pill(g, x + 20, y + 52, 148, 29, "HUD", page == 0, mx, my);
+        pill(g, x + 186, y + 52, 148, 29, "VISUALS", page == 1, mx, my);
+        pill(g, x + 352, y + 52, 148, 29, "HAND", page == 2, mx, my);
 
         if (page == 0) {
-            toggle(g, x, y, 91, "ANGEL HUD", "Космическая панель статуса", 0);
-            toggle(g, x, y, 133, "ARMOR HUD", "Индикатор брони", 1);
-            toggle(g, x, y, 175, "COORDINATES", "Координаты игрока", 2);
-            toggle(g, x, y, 217, "FPS", "Частота кадров", 8);
-            toggle(g, x, y, 259, "TARGET HUD", "Здоровье цели под прицелом", 7);
+            g.drawString(font, "ИНТЕРФЕЙС И ИНФОРМАЦИЯ", x + 25, y + 96, 0xFFD8D0FF);
+            toggle(g, x, y, 116, "ANGEL HUD", "Космическая панель статуса", 0, mx, my);
+            toggle(g, x, y, 160, "ARMOR HUD", "Индикатор брони", 1, mx, my);
+            toggle(g, x, y, 204, "COORDINATES", "Координаты игрока", 2, mx, my);
+            toggle(g, x, y, 248, "FPS", "Счётчик кадров", 8, mx, my);
+            toggle(g, x, y, 292, "TARGET HUD", "Здоровье цели под прицелом", 7, mx, my);
         } else if (page == 1) {
-            toggle(g, x, y, 105, "FULLBRIGHT", "Повышенная яркость мира", 3);
-            toggle(g, x, y, 151, "PLAYER ESP", "Подсветка других игроков", 4);
-            toggle(g, x, y, 197, "HAND AURA", "Частицы вокруг руки", 5);
-            toggle(g, x, y, 243, "PARTICLES", "Космические эффекты", 6);
+            g.drawString(font, "ВИЗУАЛЬНЫЕ ЭФФЕКТЫ", x + 25, y + 96, 0xFFD8D0FF);
+            toggle(g, x, y, 116, "FULLBRIGHT", "Повышенная яркость мира", 3, mx, my);
+            toggle(g, x, y, 160, "PLAYER ESP", "Подсветка других игроков", 4, mx, my);
+            toggle(g, x, y, 204, "HAND AURA", "Частицы вокруг руки", 5, mx, my);
+            toggle(g, x, y, 248, "PARTICLES", "Космические частицы", 6, mx, my);
+            toggle(g, x, y, 292, "HIT EFFECTS", "Звук и искры при ударе существа", 10, mx, my);
+            toggle(g, x, y, 336, "MENU SOUNDS", "Звук нажатия кнопок меню", 9, mx, my);
         } else {
-            g.drawString(font, "ПОЛОЖЕНИЕ И ПОВОРОТ ПРЕДМЕТА", x + 24, y + 88, 0xFFD8D0FF);
-            handControl(g, x, y, 108, "СМЕЩЕНИЕ X", AngelClient.CONFIG.handX);
-            handControl(g, x, y, 135, "СМЕЩЕНИЕ Y", AngelClient.CONFIG.handY);
-            handControl(g, x, y, 162, "СМЕЩЕНИЕ Z", AngelClient.CONFIG.handZ);
-            handControl(g, x, y, 189, "ПОВОРОТ", AngelClient.CONFIG.handRotation);
-            handControl(g, x, y, 216, "МАСШТАБ", AngelClient.CONFIG.itemScale);
-            presetButton(g, x + 24, y + 252, 190, "ВЕРТИКАЛЬНО", AngelClient.CONFIG.handRotation < 45);
-            presetButton(g, x + 236, y + 252, 190, "ГОРИЗОНТАЛЬНО", AngelClient.CONFIG.handRotation >= 45);
-            g.drawCenteredString(font, "Поворот: 0° — вертикально  /  90° — горизонтально", width / 2, y + 281, 0xFF9BAACB);
+            g.drawString(font, "НАСТРОЙКА ПОЛОЖЕНИЯ ПРЕДМЕТА", x + 25, y + 96, 0xFFD8D0FF);
+            handControl(g, x, y, 116, "СМЕЩЕНИЕ X", AngelClient.CONFIG.handX, mx, my);
+            handControl(g, x, y, 151, "СМЕЩЕНИЕ Y", AngelClient.CONFIG.handY, mx, my);
+            handControl(g, x, y, 186, "СМЕЩЕНИЕ Z", AngelClient.CONFIG.handZ, mx, my);
+            handControl(g, x, y, 221, "ПОВОРОТ", AngelClient.CONFIG.handRotation, mx, my);
+            handControl(g, x, y, 256, "МАСШТАБ", AngelClient.CONFIG.itemScale, mx, my);
+            pill(g, x + 25, y + 307, 220, 29, "ВЕРТИКАЛЬНО  0°", AngelClient.CONFIG.handRotation < 45, mx, my);
+            pill(g, x + 275, y + 307, 220, 29, "ГОРИЗОНТАЛЬНО  90°", AngelClient.CONFIG.handRotation >= 45, mx, my);
+            g.drawCenteredString(font, "Поворот вокруг точки хвата предмета", width / 2, y + 354, 0xFF9BAACB);
         }
-
-        g.fill(x + 18, y + 312, x + 432, y + 313, 0x334D638F);
-        g.drawCenteredString(font, "RIGHT SHIFT  •  ЗАКРЫТЬ МЕНЮ", width / 2, y + 321, 0xFF8999BA);
+        rounded(g, x + 20, y + 378, x + 500, y + 379, 0x554D638F, 1);
+        g.drawCenteredString(font, "RIGHT SHIFT  •  ЗАКРЫТЬ МЕНЮ", width / 2, y + 390, 0xFF8999BA);
         super.render(g, mx, my, delta);
     }
 
     private void renderCosmicBackdrop(GuiGraphics g, long time) {
-        g.fill(0, 0, width, height, 0xD9060A18);
-        for (int i = 0; i < 72; i++) {
+        g.fill(0, 0, width, height, 0xE9060A18);
+        for (int i = 0; i < 96; i++) {
             double phase = i * 2.399963229728653;
             int baseX = Math.floorMod(i * 97 + 31, Math.max(1, width));
             int baseY = Math.floorMod(i * 53 + 17, Math.max(1, height));
-            int drift = (int) (Math.sin(time / 1500.0 + phase) * 5.0);
+            int drift = (int) (Math.sin(time / 1500.0 + phase) * 6.0);
             int twinkle = (int) (Math.sin(time / 420.0 + phase) * 35.0);
             int blue = Math.max(100, Math.min(255, 190 + twinkle));
             int color = (0xA0 << 24) | (Math.max(120, blue - 25) << 16) | (Math.min(255, blue) << 8) | 255;
@@ -77,31 +92,39 @@ public final class AngelMenu extends Screen {
         }
         int glowX = (int) (width * 0.5 + Math.sin(time / 2600.0) * width * 0.12);
         g.fill(glowX - 1, 0, glowX + 1, height, 0x123F73C9);
+        float appear = Math.min(1.0F, (time - openedAt) / 220.0F);
+        if (appear < 1.0F) g.fill(0, 0, width, height, ((int)((1.0F-appear)*35) << 24));
     }
 
-    private void tab(GuiGraphics g, int x, int y, int w, String label, int target) {
-        boolean active = page == target;
-        g.fill(x, y, x + w, y + 25, active ? 0xFF7770B8 : CARD);
-        g.fill(x, y, x + w, y + 1, active ? 0xFFB9A7FF : 0xFF34435F);
-        g.drawCenteredString(font, label, x + w / 2, y + 9, active ? 0xFFFFFFFF : 0xFFB7C3DD);
+    private void rounded(GuiGraphics g, int x1, int y1, int x2, int y2, int color, int radius) {
+        int r = Math.max(1, Math.min(radius, Math.min((x2-x1)/2, (y2-y1)/2)));
+        for (int row = 0; row < y2-y1; row++) {
+            int inset = 0;
+            if (row < r) inset = (int)Math.ceil(r - Math.sqrt(Math.max(0, r*r - (r-row)*(r-row))));
+            else if (row >= y2-y1-r) {
+                int dy = row - (y2-y1-r-1);
+                inset = (int)Math.ceil(r - Math.sqrt(Math.max(0, r*r - (r-dy)*(r-dy))));
+            }
+            g.fill(x1+inset, y1+row, x2-inset, y1+row+1, color);
+        }
     }
 
-    private void handControl(GuiGraphics g, int x, int y, int rowY, String label, float value) {
-        g.fill(x + 24, y + rowY, x + 426, y + rowY + 23, CARD);
-        g.drawString(font, label, x + 34, y + rowY + 8, TEXT);
-        g.fill(x + 284, y + rowY + 3, x + 308, y + rowY + 20, 0xFF394967);
-        g.drawCenteredString(font, "−", x + 296, y + rowY + 7, TEXT);
-        g.drawCenteredString(font, String.format(java.util.Locale.ROOT, "%.2f", value), x + 348, y + rowY + 7, 0xFFD8D0FF);
-        g.fill(x + 388, y + rowY + 3, x + 412, y + rowY + 20, ACCENT);
-        g.drawCenteredString(font, "+", x + 400, y + rowY + 7, 0xFF111827);
+    private void pill(GuiGraphics g, int x, int y, int w, int h, String label, boolean active, int mx, int my) {
+        boolean hover = mx >= x && mx <= x+w && my >= y && my <= y+h;
+        rounded(g, x, y, x+w, y+h, active ? 0xFF7567B8 : hover ? 0xFF334969 : CARD, h/2);
+        if (active) rounded(g, x+5, y+3, x+w-5, y+5, CYAN, 1);
+        g.drawCenteredString(font, label, x+w/2, y+(h-font.lineHeight)/2, TEXT);
     }
 
-    private void presetButton(GuiGraphics g, int x, int y, int w, String label, boolean selected) {
-        g.fill(x, y, x + w, y + 22, selected ? 0xFF7770B8 : CARD);
-        g.drawCenteredString(font, label, x + w / 2, y + 7, TEXT);
+    private void handControl(GuiGraphics g, int x, int y, int rowY, String label, float value, int mx, int my) {
+        rounded(g, x+24, y+rowY, x+496, y+rowY+27, CARD, 13);
+        g.drawString(font, label, x+36, y+rowY+9, TEXT);
+        pill(g, x+326, y+rowY+3, 25, 21, "−", false, mx, my);
+        g.drawCenteredString(font, String.format(java.util.Locale.ROOT, "%.2f", value), x+404, y+rowY+9, 0xFFD8D0FF);
+        pill(g, x+459, y+rowY+3, 25, 21, "+", true, mx, my);
     }
 
-    private void toggle(GuiGraphics g, int x, int y, int rowY, String title, String subtitle, int id) {
+    private void toggle(GuiGraphics g, int x, int y, int rowY, String title, String subtitle, int id, int mx, int my) {
         boolean on = switch (id) {
             case 0 -> AngelClient.CONFIG.hud;
             case 1 -> AngelClient.CONFIG.armorHud;
@@ -112,85 +135,69 @@ public final class AngelMenu extends Screen {
             case 5 -> AngelClient.CONFIG.handAura;
             case 6 -> AngelClient.CONFIG.particles;
             case 7 -> AngelClient.CONFIG.targetHud;
+            case 9 -> AngelClient.CONFIG.menuSounds;
+            case 10 -> AngelClient.CONFIG.hitEffects;
             default -> false;
         };
-        g.fill(x + 24, y + rowY, x + 426, y + rowY + 36, CARD);
-        g.drawString(font, title, x + 34, y + rowY + 6, TEXT);
-        g.drawString(font, subtitle, x + 34, y + rowY + 20, 0xFF9BAACB);
-        g.fill(x + 365, y + rowY + 8, x + 410, y + rowY + 28, on ? 0xFF9D8CF0 : 0xFF46536B);
-        g.drawCenteredString(font, on ? "ON" : "OFF", x + 387, y + rowY + 14, 0xFFFFFFFF);
+        rounded(g, x+24, y+rowY, x+496, y+rowY+38, CARD, 13);
+        g.drawString(font, title, x+37, y+rowY+6, TEXT);
+        g.drawString(font, subtitle, x+37, y+rowY+21, 0xFF9BAACB);
+        pill(g, x+426, y+rowY+7, 58, 24, on ? "ON" : "OFF", on, mx, my);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        int x = width / 2 - 225, y = height / 2 - 170;
+        int x = width / 2 - 260, y = height / 2 - 205;
         if (event.button() == 0) {
-            if (my >= y + 52 && my <= y + 77) {
-                if (mx >= x + 20 && mx <= x + 146) page = 0;
-                else if (mx >= x + 162 && mx <= x + 288) page = 1;
-                else if (mx >= x + 304 && mx <= x + 430) page = 2;
-                return true;
+            if (my >= y+52 && my <= y+81) {
+                if (mx >= x+20 && mx <= x+168) page = 0;
+                else if (mx >= x+186 && mx <= x+334) page = 1;
+                else if (mx >= x+352 && mx <= x+500) page = 2;
+                else return super.mouseClicked(event, doubleClick);
+                clickSound(); return true;
             }
-            if (page == 0) {
-                if (hit(mx, my, x + 24, y + 91)) AngelClient.CONFIG.hud = !AngelClient.CONFIG.hud;
-                else if (hit(mx, my, x + 24, y + 133)) AngelClient.CONFIG.armorHud = !AngelClient.CONFIG.armorHud;
-                else if (hit(mx, my, x + 24, y + 175)) AngelClient.CONFIG.coordinates = !AngelClient.CONFIG.coordinates;
-                else if (hit(mx, my, x + 24, y + 217)) AngelClient.CONFIG.fps = !AngelClient.CONFIG.fps;
-                else if (hit(mx, my, x + 24, y + 259)) AngelClient.CONFIG.targetHud = !AngelClient.CONFIG.targetHud;
-                else return super.mouseClicked(event, doubleClick);
-            } else if (page == 1) {
-                if (hit(mx, my, x + 24, y + 105)) AngelClient.CONFIG.fullbright = !AngelClient.CONFIG.fullbright;
-                else if (hit(mx, my, x + 24, y + 151)) AngelClient.CONFIG.playerEsp = !AngelClient.CONFIG.playerEsp;
-                else if (hit(mx, my, x + 24, y + 197)) AngelClient.CONFIG.handAura = !AngelClient.CONFIG.handAura;
-                else if (hit(mx, my, x + 24, y + 243)) AngelClient.CONFIG.particles = !AngelClient.CONFIG.particles;
-                else return super.mouseClicked(event, doubleClick);
-            } else if (page == 2) {
-                if (my >= y + 252 && my <= y + 274) {
-                    if (mx >= x + 24 && mx <= x + 214) AngelClient.CONFIG.handRotation = 0.0F;
-                    else if (mx >= x + 236 && mx <= x + 426) AngelClient.CONFIG.handRotation = 90.0F;
-                    else return super.mouseClicked(event, doubleClick);
-                } else {
-                    int[] rows = {108, 135, 162, 189, 216};
-                    boolean changed = false;
-                    for (int i = 0; i < rows.length; i++) {
-                        if (my >= y + rows[i] && my <= y + rows[i] + 23) {
-                            float direction = mx >= x + 388 ? 1.0F : mx >= x + 284 && mx <= x + 308 ? -1.0F : 0.0F;
-                            if (direction == 0.0F) return super.mouseClicked(event, doubleClick);
-                            float step = i == 3 ? 5.0F : 0.05F;
-                            float min = i == 4 ? 0.1F : i == 3 ? -90.0F : -2.0F;
-                            float max = i == 4 ? 2.0F : i == 3 ? 90.0F : 2.0F;
-                            float value = switch (i) {
-                                case 0 -> AngelClient.CONFIG.handX;
-                                case 1 -> AngelClient.CONFIG.handY;
-                                case 2 -> AngelClient.CONFIG.handZ;
-                                case 3 -> AngelClient.CONFIG.handRotation;
-                                default -> AngelClient.CONFIG.itemScale;
-                            };
-                            value = clamp(value + direction * step, min, max);
-                            switch (i) {
-                                case 0 -> AngelClient.CONFIG.handX = value;
-                                case 1 -> AngelClient.CONFIG.handY = value;
-                                case 2 -> AngelClient.CONFIG.handZ = value;
-                                case 3 -> AngelClient.CONFIG.handRotation = value;
-                                case 4 -> AngelClient.CONFIG.itemScale = value;
-                            }
-                            changed = true;
-                            break;
-                        }
+            if (page == 0 || page == 1) {
+                int[] rows = page == 0 ? new int[]{116,160,204,248,292} : new int[]{116,160,204,248,292,336};
+                int[] ids = page == 0 ? new int[]{0,1,2,8,7} : new int[]{3,4,5,6,10,9};
+                for (int i=0;i<rows.length;i++) if (mx>=x+24 && mx<=x+496 && my>=y+rows[i] && my<=y+rows[i]+38) {
+                    switch (ids[i]) {
+                        case 0 -> AngelClient.CONFIG.hud = !AngelClient.CONFIG.hud;
+                        case 1 -> AngelClient.CONFIG.armorHud = !AngelClient.CONFIG.armorHud;
+                        case 2 -> AngelClient.CONFIG.coordinates = !AngelClient.CONFIG.coordinates;
+                        case 8 -> AngelClient.CONFIG.fps = !AngelClient.CONFIG.fps;
+                        case 3 -> AngelClient.CONFIG.fullbright = !AngelClient.CONFIG.fullbright;
+                        case 4 -> AngelClient.CONFIG.playerEsp = !AngelClient.CONFIG.playerEsp;
+                        case 5 -> AngelClient.CONFIG.handAura = !AngelClient.CONFIG.handAura;
+                        case 6 -> AngelClient.CONFIG.particles = !AngelClient.CONFIG.particles;
+                        case 7 -> AngelClient.CONFIG.targetHud = !AngelClient.CONFIG.targetHud;
+                        case 9 -> AngelClient.CONFIG.menuSounds = !AngelClient.CONFIG.menuSounds;
+                        case 10 -> AngelClient.CONFIG.hitEffects = !AngelClient.CONFIG.hitEffects;
                     }
-                    if (!changed) return super.mouseClicked(event, doubleClick);
+                    AngelClient.CONFIG.save(); clickSound(); return true;
                 }
-            } else return super.mouseClicked(event, doubleClick);
-            AngelClient.CONFIG.save();
-            return true;
+            } else if (page == 2) {
+                if (my>=y+307 && my<=y+336) {
+                    if (mx>=x+25 && mx<=x+245) AngelClient.CONFIG.handRotation=0.0F;
+                    else if (mx>=x+275 && mx<=x+495) AngelClient.CONFIG.handRotation=90.0F;
+                    else return super.mouseClicked(event,doubleClick);
+                    AngelClient.CONFIG.save(); clickSound(); return true;
+                }
+                int[] rows={116,151,186,221,256};
+                for(int i=0;i<rows.length;i++) if(my>=y+rows[i] && my<=y+rows[i]+27) {
+                    float direction = mx>=x+459 && mx<=x+484 ? 1.0F : mx>=x+326 && mx<=x+351 ? -1.0F : 0.0F;
+                    if(direction==0.0F) return super.mouseClicked(event,doubleClick);
+                    float step=i==3?5.0F:0.05F, min=i==4?0.1F:i==3?-90.0F:-2.0F, max=i==4?2.0F:i==3?90.0F:2.0F;
+                    float value=switch(i){case 0->AngelClient.CONFIG.handX;case 1->AngelClient.CONFIG.handY;case 2->AngelClient.CONFIG.handZ;case 3->AngelClient.CONFIG.handRotation;default->AngelClient.CONFIG.itemScale;};
+                    value=clamp(value+direction*step,min,max);
+                    switch(i){case 0->AngelClient.CONFIG.handX=value;case 1->AngelClient.CONFIG.handY=value;case 2->AngelClient.CONFIG.handZ=value;case 3->AngelClient.CONFIG.handRotation=value;case 4->AngelClient.CONFIG.itemScale=value;}
+                    AngelClient.CONFIG.save(); clickSound(); return true;
+                }
+            }
         }
         return super.mouseClicked(event, doubleClick);
     }
 
-    private float clamp(float value, float min, float max) { return Math.max(min, Math.min(max, value)); }
-    private boolean hit(double mx, double my, int x, int y) {
-        return mx >= x && mx <= x + 402 && my >= y && my <= y + 36;
-    }
-    @Override public boolean isPauseScreen() { return false; }
+    private float clamp(float value,float min,float max){return Math.max(min,Math.min(max,value));}
+    @Override public boolean isPauseScreen(){return false;}
 }
