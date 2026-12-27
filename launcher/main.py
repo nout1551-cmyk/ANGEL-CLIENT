@@ -282,10 +282,8 @@ class AngelLauncher:
             options={"username":nick,"uuid":uid,"token":"","jvmArguments":[f"-Xmx{self.ram.get()}G"]}
         else:
             options={"username":self.account["name"],"uuid":self.account["id"],"token":self.account["access_token"],"jvmArguments":[f"-Xmx{self.ram.get()}G"]}
-        addr=self.server.get().strip()
-        if addr:
-            host,sep,port=addr.partition(":"); options["server"]=host
-            if sep: options["port"]=port
+        # Minecraft 1.21.11 ignores the legacy --server/--port launch arguments.
+        # Keep the address in the launcher UI; users connect from Multiplayer.
         def work():
             import minecraft_launcher_lib as mcl
             # Always sync the mod bundled in this launcher before starting the game.
@@ -320,7 +318,9 @@ class AngelLauncher:
                 startupinfo.wShowWindow = 0
                 popen_kwargs["startupinfo"] = startupinfo
             subprocess.Popen(cmd, **popen_kwargs)
-            self.root.after(0,lambda:self.status("Minecraft запускается…"))
+            self.root.after(0,lambda:self.status(
+                "Minecraft запускается… Открой Multiplayer и выбери сервер: " + (self.server.get().strip() or "не указан")
+            ))
         self.background(work,"Запуск Minecraft…")
 
 def main():
