@@ -20,13 +20,13 @@ class CosmicButton(tk.Canvas):
     def _draw(self):
         self.delete("all")
         w, h = int(self.cget("width")), int(self.cget("height"))
-        fill = "#9B8BDB" if self.primary else ("#35466F" if self.hover else "#202D4B")
+        fill = "#20C85A" if self.primary else ("#205B32" if self.hover else "#183522")
         if not self.enabled: fill = "#252B3A"
-        edge = "#C9B9FF" if self.primary or self.hover else "#53648D"
+        edge = "#9BFFB8" if self.primary or self.hover else "#347A49"
         self.create_oval(2, 2, h-2, h-2, fill=fill, outline=edge, width=1)
         self.create_oval(w-h+2, 2, w-2, h-2, fill=fill, outline=edge, width=1)
         self.create_rectangle(h//2, 2, w-h//2, h-2, fill=fill, outline=fill)
-        self.create_text(w//2, h//2, text=self.text, fill="#111426" if self.primary and self.enabled else "#F3F1FF", font=("Segoe UI", 9, "bold"))
+        self.create_text(w//2, h//2, text=self.text, fill="#07110A" if self.primary and self.enabled else "#F0FFF3", font=("Segoe UI", 9, "bold"))
 
     def _enter(self, _event): self.hover = True; self._draw()
     def _leave(self, _event): self.hover = False; self._draw()
@@ -76,8 +76,8 @@ class AngelLauncher:
         self.root.title("ANGEL CLIENT")
         self.root.geometry("940x700")
         self.root.minsize(850, 650)
-        self.root.configure(bg="#080B18")
-        self._cosmos = tk.Canvas(self.root, bg="#080B18", highlightthickness=0, bd=0)
+        self.root.configure(bg="#050A07")
+        self._cosmos = tk.Canvas(self.root, bg="#050A07", highlightthickness=0, bd=0)
         self._cosmos.place(x=0, y=0, relwidth=1, relheight=1)
         # Canvas создан первым и автоматически остаётся позади следующих виджетов.
         self._cosmic_stars = [(random.random(), random.random(), random.uniform(0.7, 2.0), random.uniform(0, math.tau)) for _ in range(115)]
@@ -107,7 +107,7 @@ class AngelLauncher:
             pulse = (math.sin(now * 1.15 + phase) + 1.0) * .5
             x = (nx * w + math.sin(now * .12 + phase) * 5) % w
             y = (ny * h + math.cos(now * .10 + phase) * 4) % h
-            color = "#%02x%02x%02x" % (int(105 + pulse * 105), int(125 + pulse * 105), int(175 + pulse * 80))
+            color = "#%02x%02x%02x" % (int(35 + pulse * 45), int(125 + pulse * 105), int(55 + pulse * 70))
             r = radius * (0.65 + pulse * .55)
             canvas.create_oval(x-r, y-r, x+r, y+r, fill=color, outline="", tags="cosmic")
         self.root.after(85, self._animate_cosmos)
@@ -116,16 +116,16 @@ class AngelLauncher:
         s = ttk.Style()
         try: s.theme_use("clam")
         except Exception: pass
-        s.configure("TNotebook", background="#0B1224", borderwidth=0)
-        s.configure("TNotebook.Tab", background="#202D4B", foreground="#E6E3FF", padding=(18, 9), font=("Segoe UI", 10, "bold"))
-        s.map("TNotebook.Tab", background=[("selected", "#BDA8FF")], foreground=[("selected", "#111426")])
-        s.configure("Angel.Horizontal.TProgressbar", troughcolor="#263657", background="#BDA8FF", bordercolor="#263657", lightcolor="#BDA8FF", darkcolor="#d8d8e0", thickness=13)
+        s.configure("TNotebook", background="#0B160F", borderwidth=0)
+        s.configure("TNotebook.Tab", background="#183522", foreground="#E6FFEB", padding=(18, 9), font=("Segoe UI", 10, "bold"))
+        s.map("TNotebook.Tab", background=[("selected", "#39F27A")], foreground=[("selected", "#07110A")])
+        s.configure("Angel.Horizontal.TProgressbar", troughcolor="#1B3B26", background="#39F27A", bordercolor="#1B3B26", lightcolor="#39F27A", darkcolor="#C5EACD", thickness=13)
 
-    def label(self, parent, text, size=10, color="#D8E0FA", bold=False):
+    def label(self, parent, text, size=10, color="#D7F5DD", bold=False):
         return tk.Label(parent, text=text, bg=parent["bg"], fg=color, font=("Segoe UI", size, "bold" if bold else "normal"))
 
     def entry(self, parent, var, width=42):
-        return tk.Entry(parent, textvariable=var, width=width, bg="#1A2948", fg="#fff", insertbackground="#fff", relief="flat", font=("Segoe UI", 11), highlightthickness=1, highlightbackground="#6679AE")
+        return tk.Entry(parent, textvariable=var, width=width, bg="#14281A", fg="#fff", insertbackground="#fff", relief="flat", font=("Segoe UI", 11), highlightthickness=1, highlightbackground="#347A49")
 
     def play_ui_sound(self):
         if not self.config.get("ui_sounds", True): return
@@ -144,53 +144,53 @@ class AngelLauncher:
     def _ui(self):
         h = tk.Frame(self.root, bg="#0B1022", height=104); h.pack(fill="x"); h.pack_propagate(False)
         tk.Label(h, text="✧", bg="#0B1022", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
-        b = tk.Frame(h, bg="#0C1428"); b.pack(side="left", pady=17)
-        tk.Label(b, text="ANGEL CLIENT", bg="#0C1428", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
-        tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0C1428", fg="#bdbdc8", font=("Segoe UI",9,"bold")).pack(anchor="w")
+        b = tk.Frame(h, bg="#0A170E"); b.pack(side="left", pady=17)
+        tk.Label(b, text="ANGEL CLIENT", bg="#0A170E", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
+        tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0A170E", fg="#A8CDB0", font=("Segoe UI",9,"bold")).pack(anchor="w")
         self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
-        self.play = tk.Frame(self.tabs,bg="#10172B"); self.visual = tk.Frame(self.tabs,bg="#111A30"); self.settings = tk.Frame(self.tabs,bg="#111A30")
+        self.play = tk.Frame(self.tabs,bg="#0B180F"); self.visual = tk.Frame(self.tabs,bg="#0E1D12"); self.settings = tk.Frame(self.tabs,bg="#0E1D12")
         self.tabs.add(self.play,text="  ИГРАТЬ  "); self.tabs.add(self.visual,text="  VISUALS  "); self.tabs.add(self.settings,text="  НАСТРОЙКИ  ")
         self._play_ui(); self._visual_ui(); self._settings_ui()
         # Angel-themed installation panel with real callback-driven progress.
-        panel = tk.Frame(self.root, bg="#151D35", highlightthickness=1, highlightbackground="#665A9B")
+        panel = tk.Frame(self.root, bg="#102216", highlightthickness=1, highlightbackground="#287A40")
         panel.pack(fill="x", padx=22, pady=(0,8))
-        top = tk.Frame(panel, bg="#15151c"); top.pack(fill="x", padx=14, pady=(9,3))
-        tk.Label(top, text="༺  ✧  ༻", bg="#15151c", fg="#eeeeF5", font=("Segoe UI Symbol",15)).pack(side="left")
-        tk.Label(top, text="  ANGEL INSTALLATION", bg="#15151c", fg="#f0f0f5", font=("Segoe UI",9,"bold")).pack(side="left")
+        top = tk.Frame(panel, bg="#0B170D"); top.pack(fill="x", padx=14, pady=(9,3))
+        tk.Label(top, text="༺  ✧  ༻", bg="#0B170D", fg="#E8FFED", font=("Segoe UI Symbol",15)).pack(side="left")
+        tk.Label(top, text="  ANGEL INSTALLATION", bg="#0B170D", fg="#F0FFF3", font=("Segoe UI",9,"bold")).pack(side="left")
         self.progress_percent = tk.StringVar(value="0%")
-        tk.Label(top, textvariable=self.progress_percent, bg="#15151c", fg="#d8d8e0", font=("Segoe UI",9,"bold")).pack(side="right")
+        tk.Label(top, textvariable=self.progress_percent, bg="#0B170D", fg="#C5EACD", font=("Segoe UI",9,"bold")).pack(side="right")
         self.progress_status = tk.StringVar(value="Ожидание установки")
-        tk.Label(panel, textvariable=self.progress_status, bg="#15151c", fg="#bdbdc8", font=("Segoe UI",9)).pack(anchor="w", padx=18, pady=(0,5))
+        tk.Label(panel, textvariable=self.progress_status, bg="#0B170D", fg="#A8CDB0", font=("Segoe UI",9)).pack(anchor="w", padx=18, pady=(0,5))
         self.progress_bar = ttk.Progressbar(panel, style="Angel.Horizontal.TProgressbar", mode="determinate", maximum=100, value=0)
         self.progress_bar.pack(fill="x", padx=18, pady=(0,12))
-        f=tk.Frame(self.root,bg="#080B18"); f.pack(fill="x",padx=24,pady=(0,10))
+        f=tk.Frame(self.root,bg="#050A07"); f.pack(fill="x",padx=24,pady=(0,10))
         self.status_var=tk.StringVar()
-        tk.Label(f,textvariable=self.status_var,bg="#0B1224",fg="#B9C6E8",font=("Segoe UI",9)).pack(side="left")
-        tk.Label(f,text="ANGEL CLIENT • JAVA 1.21.11",bg="#0B1224",fg="#8291B7").pack(side="right")
+        tk.Label(f,textvariable=self.status_var,bg="#0B160F",fg="#B9E6C3",font=("Segoe UI",9)).pack(side="left")
+        tk.Label(f,text="ANGEL CLIENT • JAVA 1.21.11",bg="#0B160F",fg="#789B80").pack(side="right")
 
     def _play_ui(self):
         p=self.play
-        hero=tk.Frame(p,bg="#111A30",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
-        tk.Label(hero,text="༺✧༻",bg="#09090d",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
-        q=tk.Frame(hero,bg="#09090d"); q.pack(side="left",pady=24)
-        tk.Label(q,text="ENTER THE WORLD",bg="#09090d",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
-        tk.Label(q,text="Светлые крылья. Твой Minecraft.",bg="#09090d",fg="#BAC5E5").pack(anchor="w",pady=5)
-        form=tk.Frame(p,bg="#111A30"); form.pack(fill="x",padx=30)
+        hero=tk.Frame(p,bg="#0E1D12",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
+        tk.Label(hero,text="༺✧༻",bg="#08120A",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
+        q=tk.Frame(hero,bg="#08120A"); q.pack(side="left",pady=24)
+        tk.Label(q,text="ENTER THE WORLD",bg="#08120A",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
+        tk.Label(q,text="Светлые крылья. Твой Minecraft.",bg="#08120A",fg="#B4D9BD").pack(anchor="w",pady=5)
+        form=tk.Frame(p,bg="#0E1D12"); form.pack(fill="x",padx=30)
         self.mode=tk.StringVar(value=self.config.get("mode","offline"))
         self.nick=tk.StringVar(value=self.config.get("nickname","AngelPlayer"))
         self.server=tk.StringVar(value=self.config.get("server") or "mc.reallyworld.me")
-        self.label(form,"РЕЖИМ ВХОДА",9,"#BAC5E5",True).pack(anchor="w")
-        modes=tk.Frame(form,bg="#111A30"); modes.pack(anchor="w")
-        tk.Radiobutton(modes,text="Microsoft (лицензия)",variable=self.mode,value="microsoft",bg="#111A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left",padx=(0,18))
-        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#111A30",fg="white",selectcolor="#263657",command=self._mode).pack(side="left")
-        self.label(form,"ИГРОВОЙ НИК",9,"#BAC5E5",True).pack(anchor="w",pady=(14,5))
+        self.label(form,"РЕЖИМ ВХОДА",9,"#B4D9BD",True).pack(anchor="w")
+        modes=tk.Frame(form,bg="#0E1D12"); modes.pack(anchor="w")
+        tk.Radiobutton(modes,text="Microsoft (лицензия)",variable=self.mode,value="microsoft",bg="#0E1D12",fg="white",selectcolor="#1B3B26",command=self._mode).pack(side="left",padx=(0,18))
+        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#0E1D12",fg="white",selectcolor="#1B3B26",command=self._mode).pack(side="left")
+        self.label(form,"ИГРОВОЙ НИК",9,"#B4D9BD",True).pack(anchor="w",pady=(14,5))
         self.nick_entry=self.entry(form,self.nick); self.nick_entry.pack(anchor="w")
-        self.account_label=self.label(form,"Оффлайн ник доступен только на серверах, разрешающих offline-mode.",9,"#9BAACB"); self.account_label.pack(anchor="w",pady=5)
+        self.account_label=self.label(form,"Оффлайн ник доступен только на серверах, разрешающих offline-mode.",9,"#91B99B"); self.account_label.pack(anchor="w",pady=5)
         self.login_btn=self.button(form,"ВОЙТИ ЧЕРЕЗ MICROSOFT",self.microsoft_login); self.login_btn.pack(anchor="w",pady=6)
-        self.label(form,"АДРЕС СЕРВЕРА (необязательно)",9,"#BAC5E5",True).pack(anchor="w",pady=(10,5))
+        self.label(form,"АДРЕС СЕРВЕРА (необязательно)",9,"#B4D9BD",True).pack(anchor="w",pady=(10,5))
         self.entry(form,self.server).pack(anchor="w")
         self.button(form,"БЫСТРОЕ ПОДКЛЮЧЕНИЕ: REALLYWORLD",lambda:self.server.set("mc.reallyworld.me")).pack(anchor="w",pady=7)
-        row=tk.Frame(p,bg="#111A30"); row.pack(anchor="w",padx=30,pady=18)
+        row=tk.Frame(p,bg="#0E1D12"); row.pack(anchor="w",padx=30,pady=18)
         self.play_btn=self.button(row,"▶  ИГРАТЬ",self.launch,True); self.play_btn.pack(side="left")
         self.install_btn=self.button(row,"УСТАНОВИТЬ / ОБНОВИТЬ",self.install); self.install_btn.pack(side="left",padx=12)
         self._mode()
@@ -198,15 +198,15 @@ class AngelLauncher:
     def _visual_ui(self):
         p=self.visual
         self.label(p,"VISUAL MODULES",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,4))
-        self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#9999a4").pack(anchor="w",padx=24,pady=(0,14))
-        grid=tk.Frame(p,bg="#111A30"); grid.pack(fill="both",expand=True,padx=24)
+        self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#91B99B").pack(anchor="w",padx=24,pady=(0,14))
+        grid=tk.Frame(p,bg="#0E1D12"); grid.pack(fill="both",expand=True,padx=24)
         self.visual_vars={}
         items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("COORDINATES","Координаты игрока",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
         for i,(key,desc,default) in enumerate(items):
             v=tk.BooleanVar(value=self.config.get("visuals",{}).get(key,default)); self.visual_vars[key]=v
             card=tk.Frame(grid,bg="#1A2340",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
-            tk.Checkbutton(card,text=key,variable=v,bg="#202D4B",fg="white",selectcolor="#34466D").pack(anchor="w")
-            tk.Label(card,text=desc,bg="#202D4B",fg="#B6C2E2").pack(anchor="w",padx=22)
+            tk.Checkbutton(card,text=key,variable=v,bg="#183522",fg="white",selectcolor="#34466D").pack(anchor="w")
+            tk.Label(card,text=desc,bg="#183522",fg="#B6C2E2").pack(anchor="w",padx=22)
         grid.columnconfigure(0,weight=1); grid.columnconfigure(1,weight=1)
         self.label(p,"Параметры записываются в конфиг Fabric-мода и применяются при запуске игры.",9,"#70DDF5").pack(anchor="w",padx=28,pady=12)
         self.button(p,"СОХРАНИТЬ VISUALS",self.save).pack(anchor="w",padx=28)
@@ -214,14 +214,14 @@ class AngelLauncher:
     def _settings_ui(self):
         p=self.settings
         self.label(p,"НАСТРОЙКИ ЛАУНЧЕРА",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,16))
-        body=tk.Frame(p,bg="#111A30"); body.pack(anchor="w",padx=26)
-        self.label(body,"Microsoft OAuth Client ID (Azure App)",9,"#BAC5E5",True).pack(anchor="w")
+        body=tk.Frame(p,bg="#0E1D12"); body.pack(anchor="w",padx=26)
+        self.label(body,"Microsoft OAuth Client ID (Azure App)",9,"#B4D9BD",True).pack(anchor="w")
         self.client_id=tk.StringVar(value=self.config.get("client_id","")); self.entry(body,self.client_id,60).pack(anchor="w",pady=7)
-        self.label(body,"Нужен Client ID публичного приложения Microsoft Entra. Пароль вводится только на официальной странице Microsoft.",9,"#9BAACB").pack(anchor="w")
+        self.label(body,"Нужен Client ID публичного приложения Microsoft Entra. Пароль вводится только на официальной странице Microsoft.",9,"#91B99B").pack(anchor="w")
         self.ram=tk.StringVar(value=self.config.get("ram","4"))
         self.ui_sounds=tk.BooleanVar(value=self.config.get("ui_sounds", True))
-        tk.Checkbutton(body, text="Космические звуки интерфейса", variable=self.ui_sounds, bg="#10172B", fg="#E8E8FF", activebackground="#10172B", activeforeground="#FFFFFF", selectcolor="#29365A", font=("Segoe UI", 10)).pack(anchor="w", pady=(14, 0))
-        self.label(body,"Оперативная память (ГБ)",9,"#BAC5E5",True).pack(anchor="w",pady=(18,5))
+        tk.Checkbutton(body, text="Космические звуки интерфейса", variable=self.ui_sounds, bg="#0B180F", fg="#E8E8FF", activebackground="#0B180F", activeforeground="#FFFFFF", selectcolor="#29365A", font=("Segoe UI", 10)).pack(anchor="w", pady=(14, 0))
+        self.label(body,"Оперативная память (ГБ)",9,"#B4D9BD",True).pack(anchor="w",pady=(18,5))
         ttk.Combobox(body,textvariable=self.ram,values=["2","3","4","6","8","10","12"],width=10,state="readonly").pack(anchor="w")
         self.button(body,"СОХРАНИТЬ НАСТРОЙКИ",self.save).pack(anchor="w",pady=20)
         self.label(body,"Игровые файлы: "+str(MC_DIR),8,"#777782").pack(anchor="w")
