@@ -95,17 +95,31 @@ jobs:
           gradle-version: "9.2.1"
       - name: Build Fabric mod
         run: gradle --no-daemon clean build remapJar
-      - name: Verify Fabric mod JAR
+      - name: Verify and stage Fabric mod JAR
         shell: pwsh
         run: |
-          $jar = Get-ChildItem "build/libs/*-remapped.jar" | Select-Object -First 1
-          if (-not $jar) { throw "Remapped Fabric mod JAR was not produced." }
-          jar tf $jar.FullName | Select-String -SimpleMatch "fabric.mod.json" -ErrorAction Stop | Out-Null
-          Write-Host "Verified Fabric mod: $($jar.Name)"
+          $candidates = Get-ChildItem "build/libs/*.jar" | Where-Object { $_.Name -notmatch "sources" }
+          $jar = $null
+          foreach ($candidate in $candidates) {
+            $entries = & jar tf $candidate.FullName
+            if ($LASTEXITCODE -eq 0 -and $entries -contains "fabric.mod.json") {
+              $jar = $candidate
+              if ($candidate.Name -notmatch "-dev") { break }
+            }
+          }
+          if (-not $jar) {
+            Write-Host "JAR files produced:"
+            Get-ChildItem "build/libs" | Format-Table Name,Length
+            throw "No distributable Fabric JAR containing fabric.mod.json was produced."
+          }
+          New-Item -ItemType Directory -Force "build/release" | Out-Null
+          Copy-Item $jar.FullName "build/release/angel-client-remapped.jar" -Force
+          jar tf "build/release/angel-client-remapped.jar" | Select-String -SimpleMatch "fabric.mod.json" -ErrorAction Stop | Out-Null
+          Write-Host "Verified distributable Fabric mod: $($jar.Name)"
       - name: Upload Fabric mod
         uses: actions/upload-artifact@v4
         with:
           name: ANGEL-CLIENT-Fabric-Mod-1.21.11
-          path: build/libs/*-remapped.jar
+          path: build/release/angel-client-remapped.jar
           if-no-files-found: error
           retention-days: 3
