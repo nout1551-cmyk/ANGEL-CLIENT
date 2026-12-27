@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "angelclient",
+  "version": "${version}",
+  "name": "ANGEL CLIENT",
+  "description": "ANGEL cosmic visual client-side utilities.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.angelclient.AngelClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
