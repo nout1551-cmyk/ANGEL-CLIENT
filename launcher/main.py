@@ -212,12 +212,6 @@ class AngelLauncher:
             # Install the ANGEL Fabric mod bundled into the Windows executable.
             mods_dir = MC_DIR / "mods"
             mods_dir.mkdir(parents=True, exist_ok=True)
-            # Remove superseded ANGEL and Fabric API jars before installing current versions.
-            for stale in list(mods_dir.glob("angel-client*.jar")) + list(mods_dir.glob("fabric-api-*.jar")):
-                try:
-                    stale.unlink()
-                except OSError:
-                    pass
             angel_jar = bundled_file("angel-client.jar")
             if not angel_jar.exists():
                 raise RuntimeError("В сборке отсутствует ANGEL Fabric-мод. Скачай последнюю полную сборку лаунчера.")
@@ -229,6 +223,13 @@ class AngelLauncher:
                 api_url = f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{FABRIC_API_VERSION}/fabric-api-{FABRIC_API_VERSION}.jar"
                 with urllib.request.urlopen(api_url, timeout=90) as response, open(api_jar, "wb") as target:
                     shutil.copyfileobj(response, target)
+            # Only prune older versions after both current JARs are present.
+            for stale in list(mods_dir.glob("angel-client*.jar")) + list(mods_dir.glob("fabric-api-*.jar")):
+                if stale.name not in {"angel-client.jar", api_jar.name}:
+                    try:
+                        stale.unlink()
+                    except OSError:
+                        pass
             self.root.after(0,lambda:(self.progress_bar.configure(value=100),self.progress_percent.set("100%"),self.status("Готово • Minecraft + Fabric + ANGEL CLIENT установлены"),messagebox.showinfo("ANGEL CLIENT","Minecraft 1.21.11, Java 21, Fabric, Fabric API и ANGEL CLIENT успешно установлены.")))
         self.background(work,"Подготовка установки…")
 
