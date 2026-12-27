@@ -102,7 +102,7 @@ class AngelLauncher:
         now = __import__("time").time()
         canvas.delete("cosmic")
         canvas.create_oval(w * .55, -h * .35, w * 1.15, h * .55, fill="#10152D", outline="", tags="cosmic")
-        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#11142632A", outline="", tags="cosmic")
+        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#11132A", outline="", tags="cosmic")
         for nx, ny, radius, phase in self._cosmic_stars:
             pulse = (math.sin(now * 1.15 + phase) + 1.0) * .5
             x = (nx * w + math.sin(now * .12 + phase) * 5) % w
@@ -170,7 +170,7 @@ class AngelLauncher:
 
     def _play_ui(self):
         p=self.play
-        hero=tk.Frame(p,bg="#111426A32",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
+        hero=tk.Frame(p,bg="#111A30",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
         tk.Label(hero,text="༺✧༻",bg="#09090d",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
         q=tk.Frame(hero,bg="#09090d"); q.pack(side="left",pady=24)
         tk.Label(q,text="ENTER THE WORLD",bg="#09090d",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
