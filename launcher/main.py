@@ -270,6 +270,25 @@ class AngelLauncher:
             if sep: options["port"]=port
         def work():
             import minecraft_launcher_lib as mcl
+            # Always sync the mod bundled in this launcher before starting the game.
+            mods_dir = MC_DIR / "mods"
+            mods_dir.mkdir(parents=True, exist_ok=True)
+            angel_jar = bundled_file("angel-client.jar")
+            if not angel_jar.exists():
+                raise RuntimeError("В сборке отсутствует ANGEL Fabric-мод. Скачай последнюю полную сборку лаунчера.")
+            shutil.copy2(angel_jar, mods_dir / "angel-client.jar")
+            api_jar = mods_dir / f"fabric-api-{FABRIC_API_VERSION}.jar"
+            if not api_jar.exists():
+                self.root.after(0,lambda:self.status("Проверка Fabric API…"))
+                api_url = f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{FABRIC_API_VERSION}/fabric-api-{FABRIC_API_VERSION}.jar"
+                with urllib.request.urlopen(api_url, timeout=90) as response, open(api_jar, "wb") as target:
+                    shutil.copyfileobj(response, target)
+            for stale in list(mods_dir.glob("angel-client*.jar")) + list(mods_dir.glob("fabric-api-*.jar")):
+                if stale.name not in {"angel-client.jar", api_jar.name}:
+                    try:
+                        stale.unlink()
+                    except OSError:
+                        pass
             versions=mcl.utils.get_installed_versions(str(MC_DIR))
             candidates=[v["id"] for v in versions if v["id"].startswith("fabric-loader-") and MC_VERSION in v["id"]]
             if not candidates: raise RuntimeError("Fabric ещё не установлен. Нажми «Установить / обновить».")
