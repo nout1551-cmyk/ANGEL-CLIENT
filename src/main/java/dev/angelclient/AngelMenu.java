@@ -13,27 +13,60 @@ public final class AngelMenu extends Screen {
         g.drawCenteredString(font,"✦  ANGEL CLIENT  ✦",width/2,y+15,0xFFFFE7B0);
         g.drawCenteredString(font,"COSMIC VISUALS  •  RIGHT SHIFT",width/2,y+34,0xFF9CAAC4);
         tab(g,x+18,y+58,112,"HUD",0); tab(g,x+148,y+58,112,"VISUALS",1); tab(g,x+278,y+58,112,"HAND",2);
-        if(page==0){toggle(g,x,y,100,"ANGEL HUD","Космическая панель статуса",0);toggle(g,x,y,145,"ARMOR HUD","Отображение брони",1);toggle(g,x,y,190,"COORDINATES + FPS","Координаты и FPS",2);}
-        else if(page==1){toggle(g,x,y,100,"FULLBRIGHT","Повышенная яркость мира",3);toggle(g,x,y,145,"HAND AURA","Косметические частицы вокруг руки",4);toggle(g,x,y,190,"PARTICLES","Частицы ауры",5);}
-        else {g.drawString(font,"Редактор положения предмета",x+25,y+103,0xFFFFE7B0);g.drawString(font,"Смещение X/Y/Z и поворот до 90°",x+25,y+126,0xFFCFD7E8);g.drawString(font,"Подключение трансформаций к рендеру — следующий этап.",x+25,y+148,0xFFFFC078);g.drawString(font,"Масштаб: "+String.format("%.2f",AngelClient.CONFIG.itemScale),x+25,y+181,0xFFCFD7E8);}
+        if(page==0){
+            toggle(g,x,y,100,"ANGEL HUD","Космическая панель статуса",0);
+            toggle(g,x,y,145,"ARMOR HUD","Броня (индикатор будет добавлен отдельно)",1);
+            toggle(g,x,y,190,"COORDINATES + FPS","Координаты и FPS",2);
+        } else if(page==1){
+            toggle(g,x,y,91,"FULLBRIGHT","Повышенная яркость мира",3);
+            toggle(g,x,y,133,"PLAYER ESP","Подсветка других игроков",4);
+            toggle(g,x,y,175,"HAND AURA","Косметические частицы вокруг руки",5);
+            toggle(g,x,y,217,"PARTICLES","Частицы ауры",6);
+        } else {
+            g.drawString(font,"Редактор руки и предметов",x+25,y+103,0xFFFFE7B0);
+            g.drawString(font,"Смещение X/Y/Z и поворот до 90°",x+25,y+126,0xFFCFD7E8);
+            g.drawString(font,"Применение к рендеру ещё не подключено.",x+25,y+148,0xFFFFC078);
+            g.drawString(font,"Пока настройки не изменяют положение предмета.",x+25,y+170,0xFFFFC078);
+        }
         g.drawCenteredString(font,"Right Shift — закрыть меню  •  Настройки сохраняются",width/2,y+267,0xFF7F8BA5);
         super.render(g,mx,my,delta);
     }
     private void tab(GuiGraphics g,int x,int y,int w,String s,int p){g.fill(x,y,x+w,y+22,page==p?ACCENT:CARD);g.drawCenteredString(font,s,x+w/2,y+7,page==p?0xFF111827:0xFFE7ECF5);}
     private void toggle(GuiGraphics g,int x,int y,int yy,String title,String sub,int id){
-        boolean on=switch(id){case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;case 2->AngelClient.CONFIG.coordinates&&AngelClient.CONFIG.fps;case 3->AngelClient.CONFIG.fullbright;case 4->AngelClient.CONFIG.handAura;default->AngelClient.CONFIG.particles;};
-        g.fill(x+24,y+yy,x+386,y+yy+36,CARD);g.drawString(font,title,x+34,y+yy+6,0xFFF4F6FC);g.drawString(font,sub,x+34,y+yy+20,0xFF9BA8BF);g.fill(x+342,y+yy+9,x+374,y+yy+27,on?ACCENT:0xFF566176);g.drawCenteredString(font,on?"ON":"OFF",x+358,y+yy+14,0xFF111827);
+        boolean on=switch(id){
+            case 0->AngelClient.CONFIG.hud; case 1->AngelClient.CONFIG.armorHud;
+            case 2->AngelClient.CONFIG.coordinates&&AngelClient.CONFIG.fps;
+            case 3->AngelClient.CONFIG.fullbright; case 4->AngelClient.CONFIG.playerEsp;
+            case 5->AngelClient.CONFIG.handAura; default->AngelClient.CONFIG.particles;};
+        g.fill(x+24,y+yy,x+386,y+yy+34,CARD);
+        g.drawString(font,title,x+34,y+yy+5,0xFFF4F6FC);
+        g.drawString(font,sub,x+34,y+yy+19,0xFF9BA8BF);
+        g.fill(x+342,y+yy+8,x+374,y+yy+26,on?ACCENT:0xFF566176);
+        g.drawCenteredString(font,on?"ON":"OFF",x+358,y+yy+13,0xFF111827);
     }
     @Override public boolean mouseClicked(double mx,double my,int b){
         int x=width/2-205,y=height/2-145;
         if(b==0){
-            if(my>=y+58&&my<=y+80){if(mx>=x+18&&mx<=x+130)page=0;else if(mx>=x+148&&mx<=x+260)page=1;else if(mx>=x+278&&mx<=x+390)page=2;return true;}
-            if(page==0){if(hit(mx,my,x+24,y+100))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;else if(hit(mx,my,x+24,y+145))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;else if(hit(mx,my,x+24,y+190)){AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;}else return super.mouseClicked(mx,my,b);}
-            else if(page==1){if(hit(mx,my,x+24,y+100))AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;else if(hit(mx,my,x+24,y+145))AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;else if(hit(mx,my,x+24,y+190))AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;else return super.mouseClicked(mx,my,b);}
-            else return super.mouseClicked(mx,my,b);
+            if(my>=y+58&&my<=y+80){
+                if(mx>=x+18&&mx<=x+130)page=0; else if(mx>=x+148&&mx<=x+260)page=1; else if(mx>=x+278&&mx<=x+390)page=2;
+                return true;
+            }
+            if(page==0){
+                if(hit(mx,my,x+24,y+100,36))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
+                else if(hit(mx,my,x+24,y+145,36))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
+                else if(hit(mx,my,x+24,y+190,36)){AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;}
+                else return super.mouseClicked(mx,my,b);
+            } else if(page==1){
+                if(hit(mx,my,x+24,y+91,34))AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;
+                else if(hit(mx,my,x+24,y+133,34))AngelClient.CONFIG.playerEsp=!AngelClient.CONFIG.playerEsp;
+                else if(hit(mx,my,x+24,y+175,34))AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;
+                else if(hit(mx,my,x+24,y+217,34))AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;
+                else return super.mouseClicked(mx,my,b);
+            } else return super.mouseClicked(mx,my,b);
             AngelClient.CONFIG.save();return true;
-        }return super.mouseClicked(mx,my,b);
+        }
+        return super.mouseClicked(mx,my,b);
     }
-    private boolean hit(double mx,double my,int x,int y){return mx>=x&&mx<=x+362&&my>=y&&my<=y+36;}
+    private boolean hit(double mx,double my,int x,int y,int h){return mx>=x&&mx<=x+362&&my>=y&&my<=y+h;}
     @Override public boolean isPauseScreen(){return false;}
 }
