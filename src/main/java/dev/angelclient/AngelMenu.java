@@ -17,8 +17,9 @@ public final class AngelMenu extends Screen {
         if(page==0){
             toggle(g,x,y,88,"ANGEL HUD","Космическая панель статуса",0);
             toggle(g,x,y,127,"ARMOR HUD","Текущее значение брони",1);
-            toggle(g,x,y,166,"COORDINATES + FPS","Координаты и частота кадров",2);
-            toggle(g,x,y,205,"TARGET HUD","Здоровье сущности под прицелом",7);
+            toggle(g,x,y,166,"COORDINATES","Координаты игрока",2);
+            toggle(g,x,y,205,"FPS","Частота кадров",8);
+            toggle(g,x,y,244,"TARGET HUD","Здоровье сущности под прицелом",7);
         } else if(page==1){
             toggle(g,x,y,91,"FULLBRIGHT","Повышенная яркость мира",3);
             toggle(g,x,y,133,"PLAYER ESP","Подсветка других игроков",4);
@@ -37,7 +38,7 @@ public final class AngelMenu extends Screen {
     private void toggle(GuiGraphics g,int x,int y,int yy,String title,String sub,int id){
         boolean on=switch(id){
             case 0->AngelClient.CONFIG.hud; case 1->AngelClient.CONFIG.armorHud;
-            case 2->AngelClient.CONFIG.coordinates&&AngelClient.CONFIG.fps;
+            case 2->AngelClient.CONFIG.coordinates; case 8->AngelClient.CONFIG.fps;
             case 3->AngelClient.CONFIG.fullbright; case 4->AngelClient.CONFIG.playerEsp;
             case 5->AngelClient.CONFIG.handAura; case 6->AngelClient.CONFIG.particles;
             case 7->AngelClient.CONFIG.targetHud; default->false;};
@@ -59,8 +60,9 @@ public final class AngelMenu extends Screen {
             if(page==0){
                 if(hit(mx,my,x+24,y+88,34))AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
                 else if(hit(mx,my,x+24,y+127,34))AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
-                else if(hit(mx,my,x+24,y+166,34)){AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;}
-                else if(hit(mx,my,x+24,y+205,34))AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;
+                else if(hit(mx,my,x+24,y+166,34))AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;
+                else if(hit(mx,my,x+24,y+205,34))AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;
+                else if(hit(mx,my,x+24,y+244,34))AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;
                 else return super.mouseClicked(event,doubleClick);
             } else if(page==1){
                 if(hit(mx,my,x+24,y+91,34))AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;
