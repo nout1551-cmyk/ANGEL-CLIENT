@@ -30,16 +30,16 @@ public final class AngelClient implements ClientModInitializer {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             Minecraft client = Minecraft.getInstance();
-            if (player != client.player || !CONFIG.hitEffects) return InteractionResult.PASS;
-            if (client.level != null) {
+            if (player != client.player || CONFIG == null) return InteractionResult.PASS;
+            if (client.level != null && CONFIG.hitBubble) {
                 double px = entity.getX(), py = entity.getY() + entity.getBbHeight() * 0.55, pz = entity.getZ();
-                for (int i = 0; i < 8; i++) {
-                    double angle = Math.PI * 2.0 * i / 8.0;
+                for (int i = 0; i < 12; i++) {
+                    double angle = Math.PI * 2.0 * i / 12.0;
                     client.level.addParticle(ParticleTypes.END_ROD, px, py, pz,
-                            Math.cos(angle) * 0.12, 0.05, Math.sin(angle) * 0.12);
+                            Math.cos(angle) * 0.14, 0.025 + (i % 3) * 0.015, Math.sin(angle) * 0.14);
                 }
             }
-            player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.45F, 1.55F);
+            if (CONFIG.hitSound) player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.45F, 1.55F);
             return InteractionResult.PASS;
         });
 
