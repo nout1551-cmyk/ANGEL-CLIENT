@@ -12,6 +12,7 @@ public final class AngelConfig {
     public boolean menuSounds = true, hitEffects = true;
     public int accentColor = 0xFF48E879;
     public float handX = 0, handY = 0, handZ = 0, handRotation = 0, handRotationX = 0, handRotationY = 0, itemScale = 1;
+    public float offHandX = 0, offHandY = 0, offHandZ = 0, offHandRotation = 0, offHandRotationX = 0, offHandRotationY = 0, offHandScale = 1;
     public static AngelConfig load() {
         try { if (Files.exists(FILE)) {
             AngelConfig config = GSON.fromJson(Files.readString(FILE), AngelConfig.class);
