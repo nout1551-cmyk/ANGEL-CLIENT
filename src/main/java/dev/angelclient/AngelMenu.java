@@ -293,7 +293,7 @@ public final class AngelMenu extends Screen {
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){
         if(e.button()!=0)return super.mouseDragged(e,dx,dy);
         if(scrollDragging&&page!=2){
-            int y=top(),viewportTop=y+88,viewportBottom=y+H-82,content=((page==0?5:6)+1)/2*88;
+            int y=top(),viewportTop=y+88,viewportBottom=y+H-82,content=((page==0?5:7)+1)/2*96;
             setScrollFromMouse((int)e.y(),viewportTop,viewportBottom,content);return true;
         }
         if(activeSlider>=0&&page==2){setSlider(activeSlider,e.x());return true;}
