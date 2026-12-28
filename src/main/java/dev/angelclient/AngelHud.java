@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class AngelHud {
@@ -50,7 +51,8 @@ public final class AngelHud {
 
     private static int armorDurabilityPercent(LocalPlayer player) {
         int remaining = 0, maximum = 0;
-        for (ItemStack stack : player.getInventory().armor) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = player.getItemBySlot(slot);
             if (stack.isEmpty() || !stack.isDamageableItem()) continue;
             int max = stack.getMaxDamage();
             maximum += max;
