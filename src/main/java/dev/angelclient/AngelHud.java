@@ -18,14 +18,14 @@ public final class AngelHud {
         int accent = AngelClient.CONFIG.accentColor;
 
         if (AngelClient.CONFIG.hud) {
-            int x = 8, y = 8, width = AngelClient.CONFIG.armorHud ? 158 : 116, height = 22;
+            int x = 8, y = 8, width = AngelClient.CONFIG.armorHud ? 176 : 116, height = 22;
             drawCapsule(g, x, y, width, height, 0xD90A120D);
             g.fill(x + 10, y + 4, x + 12, y + height - 4, accent);
             g.drawString(client.font, "ANGEL - VISUALS", x + 18, y + 7, 0xFFF0FFF3, false);
             if (AngelClient.CONFIG.armorHud) {
                 int durability = armorDurabilityPercent(player);
                 String value = durability < 0 ? "—" : durability + "%";
-                g.drawString(client.font, "ARMOR " + value, x + width - 58, y + 7,
+                g.drawString(client.font, "ARMOR " + value, x + width - 62, y + 7,
                         durability <= 20 && durability >= 0 ? 0xFFFF7777 : accent, false);
             }
             g.fill(x + 8, y + height - 2, x + width - 8, y + height - 1, 0x5548E879);
