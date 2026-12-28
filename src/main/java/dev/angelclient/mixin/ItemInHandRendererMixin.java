@@ -15,42 +15,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
-    // Rotate around the approximate first-person hand grip, not the camera origin.
-    // This prevents a 90-degree turn from sweeping the whole arm toward the top edge.
-    private static final float PIVOT_X = 0.56F;
-    private static final float PIVOT_Y = -0.52F;
-    private static final float PIVOT_Z = -0.72F;
+    private static final float PIVOT_X = 0.56F, PIVOT_Y = -0.52F, PIVOT_Z = -0.72F;
 
     @Inject(method = "renderArmWithItem", at = @At("HEAD"))
     private void angelclient$pushHandTransform(AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swingProgress, ItemStack item, float equipProgress,
             PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
         if (hand != InteractionHand.MAIN_HAND || AngelClient.CONFIG == null) return;
-        var config = AngelClient.CONFIG;
+        var c=AngelClient.CONFIG;
         poseStack.pushPose();
-        poseStack.translate(PIVOT_X, PIVOT_Y, PIVOT_Z);
-        float angle = clamp(config.handRotation, -90.0F, 90.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(angle));
-        // Counteract the upward sweep of the vanilla first-person arm at a quarter turn.
-        float horizontalCompensation = (float)Math.sin(Math.toRadians(Math.abs(angle))) * 0.48F;
-        poseStack.translate(0.0F, -horizontalCompensation, 0.0F);
-        poseStack.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
-        poseStack.translate(clamp(config.handX, -2.0F, 2.0F),
-                clamp(config.handY, -2.0F, 2.0F), clamp(config.handZ, -2.0F, 2.0F));
-        float scale = clamp(config.itemScale, 0.1F, 2.0F);
-        poseStack.scale(scale, scale, scale);
+        poseStack.translate(PIVOT_X,PIVOT_Y,PIVOT_Z);
+        poseStack.mulPose(Axis.XP.rotationDegrees(clamp(c.handRotationX,-180,180)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(clamp(c.handRotationY,-180,180)));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(clamp(c.handRotation,-180,180)));
+        poseStack.translate(-PIVOT_X,-PIVOT_Y,-PIVOT_Z);
+        poseStack.translate(clamp(c.handX,-2,2),clamp(c.handY,-2,2),clamp(c.handZ,-2,2));
+        float s=clamp(c.itemScale,.1F,2.5F);
+        poseStack.scale(s,s,s);
     }
-
     @Inject(method = "renderArmWithItem", at = @At("RETURN"))
     private void angelclient$popHandTransform(AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swingProgress, ItemStack item, float equipProgress,
             PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
-        if (hand == InteractionHand.MAIN_HAND && AngelClient.CONFIG != null) {
-            poseStack.popPose();
-        }
+        if(hand==InteractionHand.MAIN_HAND&&AngelClient.CONFIG!=null)poseStack.popPose();
     }
-
-    private static float clamp(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
-    }
+    private static float clamp(float v,float min,float max){return Math.max(min,Math.min(max,v));}
 }
