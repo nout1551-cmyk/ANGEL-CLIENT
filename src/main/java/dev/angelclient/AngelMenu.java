@@ -163,10 +163,10 @@ public final class AngelMenu extends Screen {
         }
         int presetY=settingsY+29+7*25+12;
         label(g,"FAST POSITION",x+10,presetY+7,accent());
-        drawPreset(g,x+135,presetY,130,"FAST POSITION");
-        drawPreset(g,x+273,presetY,58,"0°");
-        drawPreset(g,x+339,presetY,116,"90° HORIZONTAL");
-        drawPreset(g,x+463,presetY,62,"-90°");
+        drawPreset(g,x+2,presetY,112,"FAST POSITION");
+        drawPreset(g,x+120,presetY,44,"0°");
+        drawPreset(g,x+170,presetY,100,"90° HORIZONTAL");
+        drawPreset(g,x+278,presetY,48,"-90°");
         g.disableScissor();
     }
     private void drawPreset(GuiGraphics g,int x,int y,int w,String text){
@@ -241,9 +241,9 @@ public final class AngelMenu extends Screen {
             int presetY=settingsY+29+7*25+12;
             if(my>=presetY&&my<=presetY+28){
                 int px=mx-(x+176);
-                if(px>=135&&px<265){applyFastPosition();return true;}
-                float angle=px>=339&&px<455?90F:px>=463&&px<525?-90F:0F;
-                if((px>=273&&px<331)||(px>=339&&px<455)||(px>=463&&px<525)){
+                if(px>=2&&px<114){applyFastPosition();return true;}
+                float angle=px>=170&&px<270?90F:px>=278&&px<326?-90F:0F;
+                if((px>=120&&px<164)||(px>=170&&px<270)||(px>=278&&px<326)){
                     if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
                     save();sound();return true;
                 }
