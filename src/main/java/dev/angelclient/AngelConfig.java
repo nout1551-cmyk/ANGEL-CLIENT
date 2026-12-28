@@ -10,7 +10,7 @@ public final class AngelConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("angelclient.json");
     public boolean hud = true, fullbright = false, handAura = false, playerEsp = false, armorHud = true, coordinates = true, fps = true, particles = true, targetHud = true;
     public boolean menuSounds = true, hitEffects = true, hitBubble = true, hitSound = true;
-    public int accentColor = 0xFF48E879;
+    public int accentColor = 0xFF48E879, panelColor = 0xFF121F17;
     public float handX = 0, handY = 0, handZ = 0, handRotation = 0, handRotationX = 0, handRotationY = 0, itemScale = 1;
     public float offHandX = 0, offHandY = 0, offHandZ = 0, offHandRotation = 0, offHandRotationX = 0, offHandRotationY = 0, offHandScale = 1;
     public static AngelConfig load() {
