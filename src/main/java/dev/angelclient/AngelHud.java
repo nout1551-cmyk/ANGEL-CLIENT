@@ -6,6 +6,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -48,6 +50,8 @@ public final class AngelHud {
             g.drawString(client.font, fpsText, 17, infoY + 6, accent, false);
         }
 
+        if (AngelClient.CONFIG.cooldownsHud) renderCooldowns(g, client, player);
+
         if (AngelClient.CONFIG.targetHud && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target.isAlive()) {
             int x = client.getWindow().getGuiScaledWidth() / 2 + 12;
@@ -62,6 +66,30 @@ public final class AngelHud {
             g.fill(x + 8, y + 20, x + 8 + (int)(110 * health), y + 27, accent);
             g.drawString(client.font, Mth.ceil(target.getHealth()) + " / " + Mth.ceil(max) + " HP",
                     x + 8, y + 29, 0xFFE7F4EA);
+        }
+    }
+
+
+    private static void renderCooldowns(GuiGraphics g, Minecraft client, LocalPlayer player) {
+        Item[] tracked = {Items.ENDER_PEARL, Items.WIND_CHARGE, Items.CHORUS_FRUIT, Items.SHIELD};
+        int screenW = client.getWindow().getGuiScaledWidth();
+        int screenH = client.getWindow().getGuiScaledHeight();
+        int boxW = tracked.length * 34 + 10;
+        int x = (screenW - boxW) / 2;
+        int y = screenH - 78;
+        drawCapsule(g, x, y, boxW, 34, 0xD90A120D);
+        for (int i = 0; i < tracked.length; i++) {
+            Item item = tracked[i];
+            int ix = x + 8 + i * 34;
+            ItemStack stack = new ItemStack(item);
+            float cooldown = player.getCooldowns().getCooldownPercent(item, 0.0F);
+            g.renderItem(stack, ix, y + 3);
+            if (cooldown > 0.0F) {
+                int barY = y + 27;
+                g.fill(ix, barY, ix + 18, barY + 3, 0xFF29372E);
+                g.fill(ix, barY, ix + Math.round(18 * cooldown), barY + 3, AngelClient.CONFIG.accentColor);
+                g.drawString(client.font, Math.round(cooldown * 100) + "%", ix - 1, y + 17, 0xFFEAF4EC, false);
+            }
         }
     }
 
