@@ -82,7 +82,7 @@ public final class AngelHud {
             Item item = tracked[i];
             int ix = x + 8 + i * 34;
             ItemStack stack = new ItemStack(item);
-            float cooldown = player.getCooldowns().getCooldownPercent(item, 0.0F);
+            float cooldown = player.getCooldowns().getCooldownPercent(stack, 0.0F);
             g.renderItem(stack, ix, y + 3);
             if (cooldown > 0.0F) {
                 int barY = y + 27;
