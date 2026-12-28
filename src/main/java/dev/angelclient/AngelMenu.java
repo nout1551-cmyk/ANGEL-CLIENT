@@ -210,11 +210,11 @@ public final class AngelMenu extends Screen {
     private void applyFastPosition(){
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
-            c.handX=.10F;c.handY=.04F;c.handZ=0F;
-            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=35F;c.itemScale=.92F;
+            c.handX=.08F;c.handY=.02F;c.handZ=0F;
+            c.handRotationX=0F;c.handRotationY=90F;c.handRotation=45F;c.itemScale=.90F;
         }else{
-            c.offHandX=.10F;c.offHandY=.04F;c.offHandZ=0F;
-            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=35F;c.offHandScale=.92F;
+            c.offHandX=-.08F;c.offHandY=.02F;c.offHandZ=0F;
+            c.offHandRotationX=0F;c.offHandRotationY=-90F;c.offHandRotation=45F;c.offHandScale=.90F;
         }
         save();sound();
     }
