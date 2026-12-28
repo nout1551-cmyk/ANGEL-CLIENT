@@ -105,7 +105,7 @@ public final class AngelMenu extends Screen {
     private void drawModuleList(GuiGraphics g,int x,int y,int mx,int my,boolean hud){
         String[] names=titles(hud),subs=descriptions(hud);int[] ids=ids(hud);
         int viewportTop=y,viewportBottom=top()+H-82;
-        int contentW=W-200,gap=14,colW=(contentW-gap)/2,rowStep=88,cardH=76;
+        int contentW=W-200,gap=14,colW=(contentW-gap)/2,rowStep=96,cardH=86;
         int rows=(names.length+1)/2,contentH=rows*rowStep;
         g.enableScissor(x,viewportTop,x+contentW,viewportBottom);
         for(int i=0;i<names.length;i++){
@@ -113,11 +113,12 @@ public final class AngelMenu extends Screen {
             boolean hover=mx>=xx&&mx<=xx+colW&&my>=yy&&my<=yy+cardH;
             panel(g,xx,yy,colW,cardH,cardColor(hover));
             panel(g,xx+12,yy+13,3,cardH-26,on?accent():0xFF35453A);
-            label(g,fit(names[i],colW-88),xx+25,yy+13,WHITE);
-            label(g,fit(subs[i],colW-88),xx+25,yy+35,MUTED);
-            int tx=xx+colW-62,ty=yy+25;
-            panel(g,tx,ty,46,24,on?((accent()&0x00FFFFFF)|0x55300000):0xFF29352D);
-            panel(g,tx+(on?25:3),ty+3,18,18,on?accent():0xFF657168);
+            label(g,fit(names[i],colW-88),xx+25,yy+10,WHITE);
+            String[] desc=wrap(subs[i],colW-92);
+            label(g,desc[0],xx+25,yy+34,MUTED);
+            if(!desc[1].isEmpty())label(g,desc[1],xx+25,yy+48,MUTED);
+            int tx=xx+colW-54,ty=yy+31;
+            drawToggle(g,tx,ty,on);
         }
         g.disableScissor();
         if(contentH>viewportBottom-viewportTop){
@@ -130,6 +131,32 @@ public final class AngelMenu extends Screen {
     }
 
     private String fit(String value,int maxWidth){String s=value;while(!s.isEmpty()&&font.width(s)>maxWidth)s=s.substring(0,s.length()-1);return s;}
+    private String[] wrap(String value,int maxWidth){
+        String first="",second="";
+        for(String word:value.split(" ")){
+            String candidate=first.isEmpty()?word:first+" "+word;
+            if(font.width(candidate)<=maxWidth)first=candidate;
+            else second=second.isEmpty()?word:second+" "+word;
+        }
+        return new String[]{first,fit(second,maxWidth)};
+    }
+    private void drawToggle(GuiGraphics g,int x,int y,boolean on){
+        pill(g,x,y,38,18,on?((accent()&0x00FFFFFF)|0x66000000):0xFF303A35);
+        circle(g,on?x+20:x+2,y+2,14,on?accent():0xFF89938C);
+    }
+    private void pill(GuiGraphics g,int x,int y,int w,int h,int color){
+        for(int row=0;row<h;row++){
+            int inset=(row<4?4-row:row>=h-4?row-(h-5):0);
+            g.fill(x+inset,y+row,x+w-inset,y+row+1,color);
+        }
+    }
+    private void circle(GuiGraphics g,int x,int y,int size,int color){
+        int r=size/2,cx=x+r,cy=y+r;
+        for(int row=-r;row<=r;row++){
+            int half=(int)Math.sqrt(Math.max(0,r*r-row*row));
+            g.fill(cx-half,cy+row,cx+half+1,cy+row+1,color);
+        }
+    }
     private void drawHandQuickAction(GuiGraphics g,int x,int y){
         int w=142;panel(g,x,y,w,26,0xFF202A24);panel(g,x,y,w,2,accent());panel(g,x,y+24,w,2,0xFF526358);
         drawAngelIcon(g,x+7,y+6,14,accent());label(g,"FAST POSITION",x+27,y+10,WHITE);
@@ -184,10 +211,10 @@ public final class AngelMenu extends Screen {
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
             c.handX=.10F;c.handY=.04F;c.handZ=0F;
-            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=55F;c.itemScale=1.05F;
+            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=35F;c.itemScale=.92F;
         }else{
             c.offHandX=.10F;c.offHandY=.04F;c.offHandZ=0F;
-            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=55F;c.offHandScale=1.05F;
+            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=35F;c.offHandScale=.92F;
         }
         save();sound();
     }
@@ -195,8 +222,8 @@ public final class AngelMenu extends Screen {
         ?new float[]{c.handX,c.handY,c.handZ,c.handRotationX,c.handRotationY,c.handRotation,c.itemScale}
         :new float[]{c.offHandX,c.offHandY,c.offHandZ,c.offHandRotationX,c.offHandRotationY,c.offHandRotation,c.offHandScale};}
     private void drawSlider(GuiGraphics g,int x,int y,int w,int mx,float value,float min,float max){
-        panel(g,x,y,w,4,0xFF304438);float t=Math.max(0,Math.min(1,(value-min)/(max-min)));
-        int px=x+(int)(t*w);panel(g,x,y,Math.max(1,px-x),4,accent());panel(g,px-4,y-4,8,12,accent());
+        pill(g,x,y-1,w,6,0xFF304438);float t=Math.max(0,Math.min(1,(value-min)/(max-min)));
+        int px=x+(int)(t*w);pill(g,x,y-1,Math.max(6,px-x),6,accent());circle(g,px-4,y-5,10,accent());
     }
     private void setSlider(int id,double mouseX){
         int x=left()+176+170,w=W-470;float t=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)w));
@@ -233,14 +260,14 @@ public final class AngelMenu extends Screen {
         int cx=x+176;
         if(page!=2){
             int viewportTop=y+88,viewportBottom=y+H-82,trackX=x+W-203;
-            int trackH=viewportBottom-viewportTop,content=((page==0?5:6)+1)/2*88;
+            int trackH=viewportBottom-viewportTop,content=((page==0?5:6)+1)/2*96;
             if(mx>=trackX-5&&mx<=trackX+6&&my>=viewportTop&&my<=viewportBottom&&content>trackH){
                 scrollDragging=true;
                 setScrollFromMouse(my,viewportTop,viewportBottom,content);
                 return true;
             }
             String[] names=titles(page==0);int[] ids=ids(page==0);int cw=(W-200-14)/2;
-            for(int i=0;i<names.length;i++){int col=i%2,row=i/2,xx=cx+col*(cw+14),yy=viewportTop+scroll+row*88;if(mx>=xx&&mx<=xx+cw&&my>=yy&&my<=yy+76){toggle(ids[i]);sound();return true;}}
+            for(int i=0;i<names.length;i++){int col=i%2,row=i/2,xx=cx+col*(cw+14),yy=viewportTop+scroll+row*96;if(mx>=xx&&mx<=xx+cw&&my>=yy&&my<=yy+86){toggle(ids[i]);sound();return true;}}
         }else{
             int previewY=y+88+2-handScroll,settingsY=previewY+112+22,rowY=settingsY+29;
             int presetY=settingsY+29+7*25+12;
