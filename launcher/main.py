@@ -10,16 +10,17 @@ class CosmicButton(tk.Canvas):
         self.primary = primary
         self.enabled = True
         self.hover = False
-        width = max(190, min(330, len(text) * 9 + 44))
+        width = 520
         super().__init__(parent, width=width, height=44, bg=parent.cget("bg"), highlightthickness=0, bd=0, cursor="hand2")
         self.bind("<Enter>", self._enter)
         self.bind("<Leave>", self._leave)
         self.bind("<Button-1>", self._click)
+        self.bind("<Configure>", lambda _e: self._draw())
         self._draw()
 
     def _draw(self):
         self.delete("all")
-        w, h = int(self.cget("width")), int(self.cget("height"))
+        w, h = max(1, self.winfo_width()), max(1, self.winfo_height())
         fill = "#20C85A" if self.primary else ("#205B32" if self.hover else "#183522")
         if not self.enabled: fill = "#26372B"
         edge = "#9BFFB8" if self.primary or self.hover else "#347A49"
@@ -101,8 +102,13 @@ class AngelLauncher:
         w, h = max(1, canvas.winfo_width()), max(1, canvas.winfo_height())
         now = __import__("time").time()
         canvas.delete("cosmic")
-        canvas.create_oval(w * .55, -h * .35, w * 1.15, h * .55, fill="#102016", outline="", tags="cosmic")
-        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#111F16", outline="", tags="cosmic")
+        # Layered emerald nebulae and orbital haze, drawn locally (no external image dependency).
+        canvas.create_oval(w*.48,-h*.55,w*1.12,h*.58,fill="#0B2917",outline="",tags="cosmic")
+        canvas.create_oval(w*.54,-h*.42,w*1.02,h*.38,fill="#103A20",outline="",tags="cosmic")
+        canvas.create_oval(-w*.24,h*.48,w*.42,h*1.24,fill="#0B2415",outline="",tags="cosmic")
+        canvas.create_oval(-w*.08,h*.62,w*.30,h*1.08,fill="#10331D",outline="",tags="cosmic")
+        canvas.create_oval(w*.18,h*.16,w*.78,h*.88,outline="#174B2A",width=2,tags="cosmic")
+        canvas.create_oval(w*.22,h*.20,w*.74,h*.84,outline="#123A22",width=2,tags="cosmic")
         for nx, ny, radius, phase in self._cosmic_stars:
             pulse = (math.sin(now * 1.15 + phase) + 1.0) * .5
             x = (nx * w + math.sin(now * .12 + phase) * 5) % w
@@ -170,47 +176,88 @@ class AngelLauncher:
 
     def _play_ui(self):
         p=self.play
-        hero=tk.Frame(p,bg="#0E1D12",height=130); hero.pack(fill="x",padx=18,pady=18); hero.pack_propagate(False)
-        tk.Label(hero,text="༺✧༻",bg="#08120A",fg="white",font=("Segoe UI Symbol",34)).pack(side="left",padx=25)
-        q=tk.Frame(hero,bg="#08120A"); q.pack(side="left",pady=24)
-        tk.Label(q,text="ENTER THE WORLD",bg="#08120A",fg="white",font=("Segoe UI",19,"bold")).pack(anchor="w")
-        tk.Label(q,text="Светлые крылья. Твой Minecraft.",bg="#08120A",fg="#B4D9BD").pack(anchor="w",pady=5)
-        form=tk.Frame(p,bg="#0E1D12"); form.pack(fill="x",padx=30)
+        hero=tk.Frame(p,bg="#0B1B11",height=118,highlightthickness=1,highlightbackground="#1D5A31")
+        hero.pack(fill="x",padx=18,pady=(16,12)); hero.pack_propagate(False)
+        art=tk.Canvas(hero,bg="#0B1B11",height=118,highlightthickness=0,bd=0)
+        art.place(relwidth=1,relheight=1)
+        art.create_oval(470,-105,790,190,fill="#0E321B",outline="")
+        art.create_oval(520,-72,745,142,fill="#124526",outline="")
+        art.create_oval(560,-35,710,105,fill="#176333",outline="")
+        art.create_oval(610,5,670,65,fill="#1D7A3D",outline="")
+        for i in range(34):
+            sx=random.randint(8,850); sy=random.randint(5,108); rr=random.choice((1,1,2))
+            art.create_oval(sx-rr,sy-rr,sx+rr,sy+rr,fill=random.choice(("#7CFFA0","#3BD86B","#B5FFC7")),outline="")
+        art.create_text(28,37,anchor="w",text="ANGEL CLIENT",fill="#F0FFF3",font=("Segoe UI",22,"bold"))
+        art.create_text(30,69,anchor="w",text="ENTER THE WORLD  •  MINECRAFT JAVA 1.21.11",fill="#9ADBAA",font=("Segoe UI",9,"bold"))
+        form=tk.Frame(p,bg="#0B180F"); form.pack(fill="both",expand=True,padx=24,pady=(2,6))
         self.mode=tk.StringVar(value=self.config.get("mode","offline"))
         self.nick=tk.StringVar(value=self.config.get("nickname","AngelPlayer"))
-        self.server=tk.StringVar(value=self.config.get("server") or "mc.reallyworld.me")
-        self.label(form,"РЕЖИМ ВХОДА",9,"#B4D9BD",True).pack(anchor="w")
-        modes=tk.Frame(form,bg="#0E1D12"); modes.pack(anchor="w")
-        tk.Radiobutton(modes,text="Microsoft (лицензия)",variable=self.mode,value="microsoft",bg="#0E1D12",fg="white",selectcolor="#1B3B26",command=self._mode).pack(side="left",padx=(0,18))
-        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#0E1D12",fg="white",selectcolor="#1B3B26",command=self._mode).pack(side="left")
-        self.label(form,"ИГРОВОЙ НИК",9,"#B4D9BD",True).pack(anchor="w",pady=(14,5))
-        self.nick_entry=self.entry(form,self.nick); self.nick_entry.pack(anchor="w")
-        self.account_label=self.label(form,"Оффлайн ник доступен только на серверах, разрешающих offline-mode.",9,"#91B99B"); self.account_label.pack(anchor="w",pady=5)
-        self.login_btn=self.button(form,"ВОЙТИ ЧЕРЕЗ MICROSOFT",self.microsoft_login); self.login_btn.pack(anchor="w",pady=6)
-        self.label(form,"АДРЕС СЕРВЕРА (необязательно)",9,"#B4D9BD",True).pack(anchor="w",pady=(10,5))
-        self.entry(form,self.server).pack(anchor="w")
-        self.button(form,"БЫСТРОЕ ПОДКЛЮЧЕНИЕ: REALLYWORLD",lambda:self.server.set("mc.reallyworld.me")).pack(anchor="w",pady=7)
-        row=tk.Frame(p,bg="#0E1D12"); row.pack(anchor="w",padx=30,pady=18)
-        self.play_btn=self.button(row,"▶  ИГРАТЬ",self.launch,True); self.play_btn.pack(side="left")
-        self.install_btn=self.button(row,"УСТАНОВИТЬ / ОБНОВИТЬ",self.install); self.install_btn.pack(side="left",padx=12)
+        self.server=tk.StringVar(value=self.config.get("server",""))
+        self.label(form,"СПОСОБ АВТОРИЗАЦИИ",9,"#9BD6A8",True).pack(anchor="w",pady=(4,6))
+        modes=tk.Frame(form,bg="#0B180F"); modes.pack(fill="x")
+        tk.Radiobutton(modes,text="Microsoft • лицензия",variable=self.mode,value="microsoft",bg="#0B180F",fg="#E8F7EB",selectcolor="#1B3B26",activebackground="#0B180F",command=self._mode,font=("Segoe UI",10)).pack(side="left",padx=(0,22))
+        tk.Radiobutton(modes,text="Оффлайн ник",variable=self.mode,value="offline",bg="#0B180F",fg="#E8F7EB",selectcolor="#1B3B26",activebackground="#0B180F",command=self._mode,font=("Segoe UI",10)).pack(side="left")
+        self.label(form,"ИГРОВОЙ НИК",9,"#9BD6A8",True).pack(anchor="w",pady=(13,5))
+        self.nick_entry=self.entry(form,self.nick,58); self.nick_entry.pack(fill="x")
+        self.account_label=self.label(form,"Оффлайн ник доступен только на серверах, разрешающих offline-mode.",9,"#83A88C"); self.account_label.pack(anchor="w",pady=(5,2))
+        self.login_btn=self.button(form,"ВОЙТИ ЧЕРЕЗ MICROSOFT",self.microsoft_login)
+        self.login_btn.pack(fill="x",pady=(5,8))
+        self.label(form,"АДРЕС СЕРВЕРА  •  НЕОБЯЗАТЕЛЬНО",9,"#9BD6A8",True).pack(anchor="w",pady=(3,5))
+        self.entry(form,self.server,58).pack(fill="x")
+        row=tk.Frame(form,bg="#0B180F"); row.pack(fill="x",pady=(14,4))
+        self.play_btn=self.button(row,"▶   ИГРАТЬ",self.launch,True); self.play_btn.pack(fill="x",pady=(0,7))
+        self.install_btn=self.button(row,"УСТАНОВИТЬ / ОБНОВИТЬ",self.install); self.install_btn.pack(fill="x")
         self._mode()
 
     def _visual_ui(self):
         p=self.visual
-        self.label(p,"VISUAL MODULES",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,4))
-        self.label(p,"Настройки передаются в установленный Fabric-мод.",9,"#91B99B").pack(anchor="w",padx=24,pady=(0,14))
-        grid=tk.Frame(p,bg="#0E1D12"); grid.pack(fill="both",expand=True,padx=24)
+        head=tk.Frame(p,bg="#0E1D12"); head.pack(fill="x",padx=20,pady=(17,8))
+        self.label(head,"ANGEL VISUALS",19,"#F0FFF3",True).pack(anchor="w")
+        self.label(head,"Собери свой интерфейс • изменения применяются после сохранения",9,"#91B99B").pack(anchor="w",pady=(3,0))
+        palette=tk.Frame(p,bg="#0E1D12"); palette.pack(fill="x",padx=20,pady=(4,10))
+        self.label(palette,"ЦВЕТ АКЦЕНТА",9,"#9BD6A8",True).pack(side="left")
+        self.visual_color=tk.StringVar(value=self.config.get("visual_color","#39F27A"))
+        self.color_swatch=tk.Canvas(palette,width=190,height=28,bg="#0E1D12",highlightthickness=0)
+        self.color_swatch.pack(side="left",padx=12)
+        self.color_swatch.bind("<Button-1>",lambda _e:self._cycle_visual_color())
+        self._draw_visual_color()
+        grid=tk.Frame(p,bg="#0E1D12"); grid.pack(fill="both",expand=True,padx=14,pady=2)
         self.visual_vars={}
-        items=[("HUD","Панель ANGEL",True),("FPS","Счётчик кадров",True),("COORDINATES","Координаты игрока",True),("FULLBRIGHT","Повышенная яркость",False),("PLAYER_ESP","Подсветка игроков",False),("HAND_AURA","Частицы вокруг руки",False),("PARTICLES","Эффекты частиц",True),("ARMOR_HUD","Индикатор брони",True),("TARGET_HUD","Здоровье цели под прицелом",True)]
+        items=[
+            ("HUD","Компактная панель ANGEL",True),
+            ("FPS","Счётчик кадров",True),
+            ("COORDINATES","Координаты игрока",True),
+            ("FULLBRIGHT","Яркость мира",False),
+            ("PLAYER_ESP","Подсветка игроков",False),
+            ("HAND_AURA","Частицы вокруг руки",False),
+            ("PARTICLES","Космические частицы",True),
+            ("ARMOR_HUD","Прочность брони в %",True),
+            ("TARGET_HUD","Информация о цели",True)]
         for i,(key,desc,default) in enumerate(items):
             v=tk.BooleanVar(value=self.config.get("visuals",{}).get(key,default)); self.visual_vars[key]=v
-            card=tk.Frame(grid,bg="#1A2340",padx=15,pady=13); card.grid(row=i//2,column=i%2,sticky="ew",padx=7,pady=7)
-            tk.Checkbutton(card,text=key,variable=v,bg="#183522",fg="white",selectcolor="#34466D").pack(anchor="w")
-            tk.Label(card,text=desc,bg="#183522",fg="#B6C2E2").pack(anchor="w",padx=22)
-        grid.columnconfigure(0,weight=1); grid.columnconfigure(1,weight=1)
-        self.label(p,"Параметры записываются в конфиг Fabric-мода и применяются при запуске игры.",9,"#70DDF5").pack(anchor="w",padx=28,pady=12)
-        self.button(p,"СОХРАНИТЬ VISUALS",self.save).pack(anchor="w",padx=28)
+            card=tk.Frame(grid,bg="#14291A",padx=13,pady=9,highlightthickness=1,highlightbackground="#285A36")
+            card.grid(row=i//3,column=i%3,sticky="nsew",padx=5,pady=5)
+            tk.Checkbutton(card,text=key,variable=v,bg="#14291A",fg="#E8F7EB",activebackground="#14291A",activeforeground="#FFFFFF",selectcolor="#1C6334",font=("Segoe UI",9,"bold"),relief="flat").pack(anchor="w")
+            tk.Label(card,text=desc,bg="#14291A",fg="#91B99B",font=("Segoe UI",8),wraplength=150,justify="left").pack(anchor="w",padx=(22,0),pady=(2,0))
+        for col in range(3): grid.columnconfigure(col,weight=1)
+        for row in range(3): grid.rowconfigure(row,weight=1)
+        self.button(p,"СОХРАНИТЬ ANGEL VISUALS",self.save,True).pack(fill="x",padx=20,pady=(8,15))
 
+    def _draw_visual_color(self):
+        if not hasattr(self,"color_swatch"): return
+        colors=["#39F27A","#38D9FF","#A78BFA","#FFB84D","#FF6685","#F2F5F2"]
+        self.color_swatch.delete("all")
+        for i,color in enumerate(colors):
+            x=4+i*30
+            self.color_swatch.create_oval(x,4,x+21,25,fill=color,outline="#E8FFF0" if self.visual_color.get()==color else "#304638",width=2 if self.visual_color.get()==color else 1)
+        self.color_swatch.create_text(188,14,anchor="e",text="◌",fill="#BDECC8",font=("Segoe UI",11))
+
+    def _cycle_visual_color(self):
+        colors=["#39F27A","#38D9FF","#A78BFA","#FFB84D","#FF6685","#F2F5F2"]
+        try: idx=colors.index(self.visual_color.get())
+        except ValueError: idx=0
+        self.visual_color.set(colors[(idx+1)%len(colors)])
+        self._draw_visual_color()
     def _settings_ui(self):
         p=self.settings
         self.label(p,"НАСТРОЙКИ ЛАУНЧЕРА",18,"#fff",True).pack(anchor="w",padx=24,pady=(22,16))
@@ -234,7 +281,7 @@ class AngelLauncher:
 
     def save(self):
         visuals={k:v.get() for k,v in getattr(self,"visual_vars",{}).items()}
-        self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":visuals,"ui_sounds":self.ui_sounds.get() if hasattr(self,"ui_sounds") else self.config.get("ui_sounds",True)})
+        self.config.update({"nickname":self.nick.get().strip(),"client_id":self.client_id.get().strip(),"ram":self.ram.get(),"mode":self.mode.get(),"server":self.server.get().strip(),"visuals":visuals,"visual_color":self.visual_color.get() if hasattr(self,"visual_color") else self.config.get("visual_color","#39F27A"),"ui_sounds":self.ui_sounds.get() if hasattr(self,"ui_sounds") else self.config.get("ui_sounds",True)})
         save_config(self.config)
         config_dir = MC_DIR / "config"
         config_dir.mkdir(parents=True, exist_ok=True)
@@ -253,10 +300,13 @@ class AngelLauncher:
             "fps": visuals.get("FPS", True),
             "particles": visuals.get("PARTICLES", True),
             "targetHud": visuals.get("TARGET_HUD", True),
+            "accentColor": int(self.config.get("visual_color","#39F27A").lstrip("#"),16) | 0xFF000000,
             "handX": mod_config.get("handX", 0.0),
             "handY": mod_config.get("handY", 0.0),
             "handZ": mod_config.get("handZ", 0.0),
             "handRotation": mod_config.get("handRotation", 0.0),
+            "handRotationX": mod_config.get("handRotationX", 0.0),
+            "handRotationY": mod_config.get("handRotationY", 0.0),
             "itemScale": mod_config.get("itemScale", 1.0)
         })
         mod_config_path.write_text(json.dumps(mod_config, ensure_ascii=False, indent=2), encoding="utf-8")
