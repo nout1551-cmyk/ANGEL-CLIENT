@@ -208,7 +208,7 @@ public final class AngelMenu extends Screen {
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
             int presetY=settingsY+171;
-            if(my>=presetY&&my<=presetY+22){
+            if(my>=presetY&&my<=presetY+22&&mx>=x+166+104&&mx<=x+166+360){
                 float angle=mx>=x+166+174&&mx<x+166+286?90F:mx>=x+166+294&&mx<x+166+360?-90F:0F;
                 if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
                 save();sound();return true;
