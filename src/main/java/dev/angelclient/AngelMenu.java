@@ -202,7 +202,7 @@ public final class AngelMenu extends Screen {
         save();
     }
     private void selectAndDrag(double mx,double my){
-        int x=left()+176,py=top()+88,pw=W-200;
+        int x=left()+176,py=top()+90-handScroll,pw=W-200;
         int rx=x+pw/4+Math.round(AngelClient.CONFIG.handX*90),ry=py+100-Math.round(AngelClient.CONFIG.handY*90);
         int lx=x+pw*3/4+Math.round(AngelClient.CONFIG.offHandX*90),ly=py+100-Math.round(AngelClient.CONFIG.offHandY*90);
         if(Math.abs(mx-rx)<=30&&Math.abs(my-ry)<=30)selectedHand=0;
