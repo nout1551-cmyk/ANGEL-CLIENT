@@ -11,16 +11,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class AngelMenu extends Screen {
-    private static final int W=560,H=480;
+    private static final int W=760,H=560;
     private static final int BG=0xF20A100C,CARD=0xFF121F17,CARD_HOVER=0xFF1A3021,GREEN_DARK=0xFF176B36;
     private static final int WHITE=0xFFF0F7F1,MUTED=0xFF91A99A;
     private static final int[] ACCENTS={0xFF48E879,0xFF38D9FF,0xFFA78BFA,0xFFFFB84D,0xFFFF6685,0xFFF2F5F2,0xFFFF884D,0xFF4D8DFF};
+    private static final int[] PANEL_COLORS={0xFF101010,0xFF171D27,0xFF1B2520,0xFF25212B};
     private int page=0,selectedHand=0,scroll=0,activeSlider=-1;
     private boolean handDragging=false,scrollDragging=false;
     private double lastMouseX,lastMouseY;
 
     public AngelMenu(){super(Component.literal("ANGEL - VISUALS"));}
     private int accent(){return AngelClient.CONFIG==null?0xFF48E879:AngelClient.CONFIG.accentColor;}
+    private int panelColor(){return AngelClient.CONFIG==null?0xFF121F17:AngelClient.CONFIG.panelColor;}
+    private int cardColor(boolean hover){int c=panelColor();if(!hover)return c;int r=Math.min(255,((c>>16)&255)+12),gg=Math.min(255,((c>>8)&255)+12),b=Math.min(255,(c&255)+12);return 0xFF000000|(r<<16)|(gg<<8)|b;}
     private int left(){return(width-W)/2;} private int top(){return(height-H)/2;}
     private void panel(GuiGraphics g,int x,int y,int w,int h,int c){g.fill(x,y,x+w,y+h,c);}
     private void label(GuiGraphics g,String s,int x,int y,int c){g.drawString(font,s,x,y,c);}
@@ -38,10 +41,10 @@ public final class AngelMenu extends Screen {
         panel(g,x-2,y-2,W+4,H+4,(accent()&0xFFFFFF)|0x77000000);
         panel(g,x,y,W,H,BG); panel(g,x,y,145,H,0xFF0D1711);
         panel(g,x+145,y,W-145,2,accent());
-        label(g,"✦",x+18,y+25,accent()); label(g,"ANGEL",x+43,y+19,WHITE);
+        drawAngelIcon(g,x+17,y+15,24,accent()); label(g,"ANGEL",x+47,y+19,WHITE);
         label(g,"VISUALS",x+43,y+34,MUTED); label(g,"MINECRAFT 1.21.11",x+18,y+65,0xFF64816D);
         panel(g,x+17,y+79,110,1,0xFF294333);
-        label(g,"✧  COSMIC UI",x+18,y+92,0xFF79B98A);
+        drawAngelIcon(g,x+18,y+91,13,accent()); label(g,"ANGEL VISUALS",x+38,y+94,0xFFB8C5BC);
         nav(g,x,y,mx,my,0,"▦","HUD"); nav(g,x,y,mx,my,1,"◈","VISUALS"); nav(g,x,y,mx,my,2,"⌁","HAND");
         panel(g,x+16,y+H-48,112,1,0xFF294333);
         label(g,"RIGHT SHIFT",x+18,y+H-35,MUTED); label(g,"● ANGEL CLIENT",x+18,y+H-19,accent());
@@ -49,7 +52,7 @@ public final class AngelMenu extends Screen {
         int cx=x+166;
         label(g,page==0?"ИНТЕРФЕЙС":page==1?"ВИЗУАЛЬНЫЕ МОДУЛИ":"CUSTOM HAND",cx,y+25,WHITE);
         label(g,page==0?"Настрой элементы игрового HUD":page==1?"Выбери эффект и настрой внешний вид":"Настрой обе руки отдельно",cx,y+43,MUTED);
-        drawAccentPalette(g,x+W-133,y+18);
+        drawAccentPalette(g,x+W-98,y+5);
         panel(g,cx,y+61,W-190,1,0xFF294333);
 
         if(page==2)drawHandEditor(g,cx,y+76,mx,my);
@@ -59,16 +62,19 @@ public final class AngelMenu extends Screen {
         super.render(g,mx,my,delta);
     }
 
+    private void drawAngelIcon(GuiGraphics g,int x,int y,int size,int color){
+        int mid=x+size/2;panel(g,mid-1,y,2,size,color);
+        panel(g,x+2,y+size/3,Math.max(1,size/2-2),2,color);panel(g,mid,y+size/3,Math.max(1,size/2-2),2,color);
+        panel(g,x+3,y+size/2,Math.max(1,size/2-3),2,color);panel(g,mid,y+size/2,Math.max(1,size/2-3),2,color);
+        panel(g,mid-1,y+size-3,2,3,WHITE);
+    }
     private void drawAccentPalette(GuiGraphics g,int x,int y){
-        label(g,"COLOR",x-44,y+2,MUTED);
-        for(int i=0;i<ACCENTS.length;i++){
-            int px=x+(i%4)*19,py=y+(i/4)*19;
-            panel(g,px,py,14,14,ACCENTS[i]);
-            if(AngelClient.CONFIG.accentColor==ACCENTS[i]){
-                panel(g,px-2,py-2,18,1,WHITE);panel(g,px-2,py+15,18,1,WHITE);
-                panel(g,px-2,py-1,1,17,WHITE);panel(g,px+15,py-1,1,17,WHITE);
-            }
-        }
+        label(g,"ACCENT",x-48,y+4,MUTED);
+        for(int i=0;i<ACCENTS.length;i++){int px=x+(i%4)*19,py=y+(i/4)*17;panel(g,px,py,14,14,ACCENTS[i]);
+            if(AngelClient.CONFIG.accentColor==ACCENTS[i]){panel(g,px-2,py-2,18,1,WHITE);panel(g,px-2,py+15,18,1,WHITE);panel(g,px-2,py-1,1,17,WHITE);panel(g,px+15,py-1,1,17,WHITE);}}
+        label(g,"PANEL",x-48,y+39,MUTED);
+        for(int i=0;i<PANEL_COLORS.length;i++){int px=x+i*19,py=y+36;panel(g,px,py,14,14,PANEL_COLORS[i]);
+            if(AngelClient.CONFIG.panelColor==PANEL_COLORS[i]){panel(g,px-2,py-2,18,1,WHITE);panel(g,px-2,py+15,18,1,WHITE);panel(g,px-2,py-1,1,17,WHITE);panel(g,px+15,py-1,1,17,WHITE);}}
     }
     private void nav(GuiGraphics g,int x,int y,int mx,int my,int id,String glyph,String name){
         int yy=y+104+id*54;boolean active=page==id,hover=mx>=x+12&&mx<=x+132&&my>=yy&&my<=yy+43;
@@ -98,7 +104,7 @@ public final class AngelMenu extends Screen {
         for(int i=0;i<names.length;i++){
             int yy=y+scroll+i*57;boolean on=enabled(ids[i]);
             boolean hover=mx>=x&&mx<=x+W-190&&my>=yy&&my<=yy+48;
-            panel(g,x,yy,W-190,48,hover?CARD_HOVER:CARD);
+            panel(g,x,yy,W-190,48,cardColor(hover));
             panel(g,x+12,yy+10,3,28,on?accent():0xFF35453A);
             label(g,names[i],x+25,yy+9,WHITE);label(g,subs[i],x+25,yy+27,MUTED);
             panel(g,x+W-260,yy+12,58,24,on?((accent()&0x00FFFFFF)|0x55300000):0xFF29352D);
@@ -201,10 +207,11 @@ public final class AngelMenu extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
         if(e.button()!=0)return super.mouseClicked(e,doubleClick);
         int x=left(),y=top(),mx=(int)e.x(),my=(int)e.y();
-        int paletteX=x+W-133,paletteY=y+18;
-        if(mx>=paletteX&&mx<paletteX+76&&my>=paletteY&&my<paletteY+33){
-            int col=(mx-paletteX)/19,row=(my-paletteY)/19,index=row*4+col;
-            if(index>=0&&index<ACCENTS.length){AngelClient.CONFIG.accentColor=ACCENTS[index];save();sound();return true;}
+        int paletteX=x+W-98,paletteY=y+5;
+        if(mx>=paletteX&&mx<paletteX+76&&my>=paletteY&&my<paletteY+52){
+            int col=(mx-paletteX)/19,relY=my-paletteY;
+            if(relY<31){int row=relY/17,index=row*4+col;if(index>=0&&index<ACCENTS.length){AngelClient.CONFIG.accentColor=ACCENTS[index];save();sound();return true;}}
+            else if(relY>=34&&relY<51&&col<PANEL_COLORS.length){AngelClient.CONFIG.panelColor=PANEL_COLORS[col];save();sound();return true;}
         }
         if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;scrollDragging=false;sound();return true;}
         int cx=x+166;
