@@ -217,7 +217,7 @@ public final class AngelMenu extends Screen {
             else if(relY>=34&&relY<51&&col<PANEL_COLORS.length){AngelClient.CONFIG.panelColor=PANEL_COLORS[col];save();sound();return true;}
         }
         if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;scrollDragging=false;sound();return true;}
-        int cx=x+166;
+        int cx=x+176;
         if(page!=2){
             int viewportTop=y+88,viewportBottom=y+H-82,trackX=x+W-203;
             int trackH=viewportBottom-viewportTop,content=((page==0?5:6)+1)/2*88;
