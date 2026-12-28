@@ -52,39 +52,39 @@ public final class AngelMenu extends Screen {
     private boolean enabled(int id){return switch(id){case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;case 2->AngelClient.CONFIG.coordinates;case 8->AngelClient.CONFIG.fps;case 3->AngelClient.CONFIG.fullbright;case 4->AngelClient.CONFIG.playerEsp;case 5->AngelClient.CONFIG.handAura;case 6->AngelClient.CONFIG.particles;case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitEffects;default->false;};}
     private void toggle(GuiGraphics g,int x,int y,int mx,int my,String title,String sub,int id){boolean on=enabled(id),h=mx>=x&&mx<=x+W-174&&my>=y&&my<=y+42;panel(g,x,y,W-174,42,h?CARD_HOVER:CARD);label(g,title,x+12,y+8,WHITE);label(g,sub,x+12,y+24,MUTED);panel(g,x+W-244,y+10,48,22,on?GREEN_DARK:0xFF29352D);label(g,on?"ON":"OFF",x+W-231,y+16,on?accent():MUTED);panel(g,x+W-207,y+17,4,8,on?accent():0xFF657168);}
     private void drawHandEditor(GuiGraphics g,int x,int y,int mx,int my){
-        int bx=x+148, by=y+70;
-        panel(g,bx,by, W-174,205,0xFF0D1711);
+        int bx=x+148, by=y+65;
+        panel(g,bx,by, W-174,160,0xFF0D1711);
         label(g,"ПРАВАЯ РУКА",bx+12,by+10,selectedHand==0?accent():MUTED);
         label(g,"ЛЕВАЯ РУКА",bx+W-274,by+10,selectedHand==1?accent():MUTED);
-        int sx=bx+74+Math.round(AngelClient.CONFIG.handX*35), sy=by+93-Math.round(AngelClient.CONFIG.handY*35);
-        int lx=bx+W-240+Math.round(AngelClient.CONFIG.offHandX*35), ly=by+93-Math.round(AngelClient.CONFIG.offHandY*35);
+        int sx=bx+74+Math.round(AngelClient.CONFIG.handX*35), sy=by+85-Math.round(AngelClient.CONFIG.handY*35);
+        int lx=bx+W-240+Math.round(AngelClient.CONFIG.offHandX*35), ly=by+85-Math.round(AngelClient.CONFIG.offHandY*35);
         panel(g,bx+10,by+31,W-194,1,0xFF294333);
         panel(g,bx+10,by+by*0+186,W-194,1,0xFF294333);
         panel(g,sx-25,sy-25,50,50,selectedHand==0?0xFF1B3A25:CARD); panel(g,lx-25,ly-25,50,50,selectedHand==1?0xFF1B3A25:CARD);
         g.renderItem(new ItemStack(Items.NETHERITE_SWORD),sx-8,sy-8);
         g.renderItem(new ItemStack(Items.SHIELD),lx-8,ly-8);
-        label(g,"Незеритовый меч",bx+12,by+193,MUTED); label(g,"Щит",bx+W-214,by+193,MUTED);
-        label(g,"Выбрано: "+(selectedHand==0?"правая рука":"левая рука"),bx+12,by+215,accent());
-        label(g,"Зажми предмет и перемещай мышью",bx+12,by+231,MUTED);
+        label(g,"Незеритовый меч",bx+12,by+140,MUTED); label(g,"Щит",bx+W-214,by+140,MUTED);
+        label(g,"Выбрано: "+(selectedHand==0?"правая рука":"левая рука"),bx+12,by+169,accent());
+        label(g,"Зажми предмет и перемещай мышью",bx+12,by+185,MUTED);
         label(g,"X "+String.format(java.util.Locale.ROOT,"%.2f",selectedHand==0?AngelClient.CONFIG.handX:AngelClient.CONFIG.offHandX)
-                +"   Y "+String.format(java.util.Locale.ROOT,"%.2f",selectedHand==0?AngelClient.CONFIG.handY:AngelClient.CONFIG.offHandY),bx+12,by+247,WHITE);
-        label(g,"ПОВОРОТ Z",bx+12,by+266,MUTED);
+                +"   Y "+String.format(java.util.Locale.ROOT,"%.2f",selectedHand==0?AngelClient.CONFIG.handY:AngelClient.CONFIG.offHandY),bx+12,by+201,WHITE);
+        label(g,"ПОВОРОТ Z",bx+12,by+222,MUTED);
         float rot=selectedHand==0?AngelClient.CONFIG.handRotation:AngelClient.CONFIG.offHandRotation;
-        label(g,String.format(java.util.Locale.ROOT,"%.0f°",rot),bx+W-226,by+266,accent());
-        sliderBar(g,bx+95,by+275,W-286,mx,rot,-180,180,4);
-        label(g,"МАСШТАБ",bx+12,by+294,MUTED);
+        label(g,String.format(java.util.Locale.ROOT,"%.0f°",rot),bx+W-226,by+222,accent());
+        sliderBar(g,bx+95,by+230,W-286,mx,rot,-180,180,4);
+        label(g,"МАСШТАБ",bx+12,by+247,MUTED);
         float scale=selectedHand==0?AngelClient.CONFIG.itemScale:AngelClient.CONFIG.offHandScale;
-        label(g,String.format(java.util.Locale.ROOT,"%.2f×",scale),bx+W-226,by+294,accent());
-        sliderBar(g,bx+95,by+303,W-286,mx,scale,.1F,2.5F,5);
+        label(g,String.format(java.util.Locale.ROOT,"%.2f×",scale),bx+W-226,by+247,accent());
+        sliderBar(g,bx+95,by+255,W-286,mx,scale,.1F,2.5F,5);
     }
     private void sliderBar(GuiGraphics g,int x,int y,int w,int mx,float v,float min,float max,int id){panel(g,x,y,w,4,0xFF304438);float t=Math.max(0,Math.min(1,(v-min)/(max-min)));int px=x+(int)(t*w);panel(g,x,y,Math.max(1,px-x),4,accent());panel(g,px-3,y-3,7,10,accent());}
-    private void setHandSlider(int id,double mx){int bx=left()+148,by=top()+70;int sx=bx+95,w=W-286;float t=(float)Math.max(0,Math.min(1,(mx-sx)/(double)w));if(selectedHand==0){if(id==4)AngelClient.CONFIG.handRotation=-180+t*360;else AngelClient.CONFIG.itemScale=.1F+t*2.4F;}else{if(id==4)AngelClient.CONFIG.offHandRotation=-180+t*360;else AngelClient.CONFIG.offHandScale=.1F+t*2.4F;}AngelClient.CONFIG.save();}
-    private void selectAndDrag(double mx,double my){int x=left()+148,y=top()+70;float rx= x+74+AngelClient.CONFIG.handX*35, ry=y+93-AngelClient.CONFIG.handY*35;float lx=x+W-240+AngelClient.CONFIG.offHandX*35,ly=y+93-AngelClient.CONFIG.offHandY*35;if(Math.abs(mx-rx)<=28&&Math.abs(my-ry)<=28)selectedHand=0;else if(Math.abs(mx-lx)<=28&&Math.abs(my-ly)<=28)selectedHand=1;else return;handDragging=true;lastMouseX=mx;lastMouseY=my;}
+    private void setHandSlider(int id,double mx){int bx=left()+148,by=top()+65;int sx=bx+95,w=W-286;float t=(float)Math.max(0,Math.min(1,(mx-sx)/(double)w));if(selectedHand==0){if(id==4)AngelClient.CONFIG.handRotation=-180+t*360;else AngelClient.CONFIG.itemScale=.1F+t*2.4F;}else{if(id==4)AngelClient.CONFIG.offHandRotation=-180+t*360;else AngelClient.CONFIG.offHandScale=.1F+t*2.4F;}AngelClient.CONFIG.save();}
+    private void selectAndDrag(double mx,double my){int x=left()+148,y=top()+65;float rx= x+74+AngelClient.CONFIG.handX*35, ry=y+93-AngelClient.CONFIG.handY*35;float lx=x+W-240+AngelClient.CONFIG.offHandX*35,ly=y+93-AngelClient.CONFIG.offHandY*35;if(Math.abs(mx-rx)<=28&&Math.abs(my-ry)<=28)selectedHand=0;else if(Math.abs(mx-lx)<=28&&Math.abs(my-ly)<=28)selectedHand=1;else return;handDragging=true;lastMouseX=mx;lastMouseY=my;}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){if(e.button()!=0)return super.mouseClicked(e,doubleClick);int x=left(),y=top(),mx=(int)e.x(),my=(int)e.y();
         if(page==1&&mx>=x+148+224&&mx<=x+148+224+ACCENTS.length*13&&my>=y+29&&my<=y+45){int i=Math.max(0,Math.min(ACCENTS.length-1,(mx-(x+148+224))/13));AngelClient.CONFIG.accentColor=ACCENTS[i];AngelClient.CONFIG.save();sound();return true;}
         if(mx>=x+10&&mx<=x+116){if(my>=y+92&&my<=y+129)page=0;else if(my>=y+139&&my<=y+176)page=1;else if(my>=y+186&&my<=y+223)page=2;else return super.mouseClicked(e,doubleClick);handDragging=false;sound();return true;}
         if(page==0||page==1){int[] rows={76,126,176,226,276};int[] ids=page==0?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10};for(int i=0;i<rows.length;i++)if(mx>=x+148&&mx<=x+W-26&&my>=y+rows[i]&&my<=y+rows[i]+42){switch(ids[i]){case 0->AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;case 2->AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;case 8->AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;case 7->AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;case 3->AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;case 4->AngelClient.CONFIG.playerEsp=!AngelClient.CONFIG.playerEsp;case 5->AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;case 6->AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;case 10->AngelClient.CONFIG.hitEffects=!AngelClient.CONFIG.hitEffects;}AngelClient.CONFIG.save();sound();return true;}}
-        if(page==2){int bx=x+148,by=y+70;if(my>=by+270&&my<=by+285){setHandSlider(4,e.x());return true;}if(my>=by+298&&my<=by+315){setHandSlider(5,e.x());return true;}selectAndDrag(e.x(),e.y());if(handDragging)return true;}
+        if(page==2){int bx=x+148,by=y+65;if(my>=by+225&&my<=by+240){setHandSlider(4,e.x());return true;}if(my>=by+250&&my<=by+267){setHandSlider(5,e.x());return true;}selectAndDrag(e.x(),e.y());if(handDragging)return true;}
         return super.mouseClicked(e,doubleClick);
     }
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(e.button()!=0||page!=2||!handDragging)return super.mouseDragged(e,dx,dy);float mx=(float)(e.x()-lastMouseX),my=(float)(e.y()-lastMouseY);lastMouseX=e.x();lastMouseY=e.y();if(selectedHand==0){AngelClient.CONFIG.handX=clamp(AngelClient.CONFIG.handX+mx*.025F,-2,2);AngelClient.CONFIG.handY=clamp(AngelClient.CONFIG.handY-my*.025F,-2,2);}else{AngelClient.CONFIG.offHandX=clamp(AngelClient.CONFIG.offHandX+mx*.025F,-2,2);AngelClient.CONFIG.offHandY=clamp(AngelClient.CONFIG.offHandY-my*.025F,-2,2);}AngelClient.CONFIG.save();return true;}
