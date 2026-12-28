@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class AngelMenu extends Screen {
-    private static final int W=700,H=500;
+    private static final int W=900,H=560;
     private static final int BG=0xF20A100C,CARD=0xFF121F17,CARD_HOVER=0xFF1A3021,GREEN_DARK=0xFF176B36;
     private static final int WHITE=0xFFF0F7F1,MUTED=0xFF91A99A;
     private static final int[] ACCENTS={0xFF48E879,0xFF38D9FF,0xFFA78BFA,0xFFFFB84D,0xFFFF6685,0xFFF2F5F2,0xFFFF884D,0xFF4D8DFF};
@@ -39,7 +39,7 @@ public final class AngelMenu extends Screen {
             panel(g,sx,sy,(i%5==0)?2:1,(i%5==0)?2:1,dot);
         }
         panel(g,x-2,y-2,W+4,H+4,(accent()&0xFFFFFF)|0x77000000);
-        panel(g,x,y,W,H,BG); panel(g,x,y,145,H,0xFF0D1711);
+        panel(g,x,y,W,H,BG); panel(g,x,y,155,H,0xFF0D1711);
         panel(g,x+145,y,W-145,2,accent());
         drawAngelIcon(g,x+17,y+15,24,accent()); label(g,"ANGEL",x+47,y+19,WHITE);
         label(g,"VISUALS",x+43,y+34,MUTED); label(g,"MINECRAFT 1.21.11",x+18,y+65,0xFF64816D);
@@ -49,15 +49,15 @@ public final class AngelMenu extends Screen {
         panel(g,x+16,y+H-48,112,1,0xFF294333);
         label(g,"RIGHT SHIFT",x+18,y+H-35,MUTED); label(g,"● ANGEL CLIENT",x+18,y+H-19,accent());
 
-        int cx=x+166;
+        int cx=x+176;
         label(g,page==0?"ИНТЕРФЕЙС":page==1?"ВИЗУАЛЬНЫЕ МОДУЛИ":"CUSTOM HAND",cx,y+25,WHITE);
         label(g,page==0?"Настрой элементы игрового HUD":page==1?"Выбери эффект и настрой внешний вид":"Настрой обе руки отдельно",cx,y+43,MUTED);
         drawAccentPalette(g,x+W-98,y+5);
-        panel(g,cx,y+61,W-190,1,0xFF294333);
+        panel(g,cx,y+75,W-200,1,0xFF294333);
 
-        if(page==2)drawHandEditor(g,cx,y+76,mx,my);
-        else drawModuleList(g,cx,y+74,mx,my,page==0);
-        panel(g,cx,y+H-27,W-190,1,0xFF294333);
+        if(page==2)drawHandEditor(g,cx,y+88,mx,my);
+        else drawModuleList(g,cx,y+88,mx,my,page==0);
+        panel(g,cx,y+H-27,W-200,1,0xFF294333);
         label(g,"ANGEL CLIENT  •  CUSTOMIZE YOUR VIEW",cx,y+H-17,0xFF718979);
         super.render(g,mx,my,delta);
     }
@@ -99,30 +99,33 @@ public final class AngelMenu extends Screen {
         case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitBubble;case 11->AngelClient.CONFIG.hitSound;default->false;};}
     private void drawModuleList(GuiGraphics g,int x,int y,int mx,int my,boolean hud){
         String[] names=titles(hud),subs=descriptions(hud);int[] ids=ids(hud);
-        int viewportTop=y+2,viewportBottom=top()+H-130;
-        g.enableScissor(x,viewportTop,x+W-190,viewportBottom);
+        int viewportTop=y,viewportBottom=top()+H-82;
+        int contentW=W-200,gap=14,colW=(contentW-gap)/2,rowStep=88,cardH=76;
+        int rows=(names.length+1)/2,contentH=rows*rowStep;
+        g.enableScissor(x,viewportTop,x+contentW,viewportBottom);
         for(int i=0;i<names.length;i++){
-            int yy=y+scroll+i*57;boolean on=enabled(ids[i]);
-            boolean hover=mx>=x&&mx<=x+W-190&&my>=yy&&my<=yy+48;
-            panel(g,x,yy,W-190,48,cardColor(hover));
-            panel(g,x+12,yy+10,3,28,on?accent():0xFF35453A);
-            label(g,names[i],x+25,yy+9,WHITE);label(g,subs[i],x+25,yy+27,MUTED);
-            panel(g,x+W-260,yy+12,58,24,on?((accent()&0x00FFFFFF)|0x55300000):0xFF29352D);
-            label(g,on?"ON":"OFF",x+W-244,yy+18,on?accent():MUTED);
-            panel(g,x+W-210,yy+20,7,8,on?accent():0xFF657168);
+            int col=i%2,row=i/2,xx=x+col*(colW+gap),yy=y+scroll+row*rowStep;boolean on=enabled(ids[i]);
+            boolean hover=mx>=xx&&mx<=xx+colW&&my>=yy&&my<=yy+cardH;
+            panel(g,xx,yy,colW,cardH,cardColor(hover));
+            panel(g,xx+12,yy+13,3,cardH-26,on?accent():0xFF35453A);
+            label(g,names[i],xx+25,yy+13,WHITE);
+            label(g,subs[i],xx+25,yy+35,MUTED);
+            int tx=xx+colW-62,ty=yy+25;
+            panel(g,tx,ty,46,24,on?((accent()&0x00FFFFFF)|0x55300000):0xFF29352D);
+            panel(g,tx+(on?25:3),ty+3,18,18,on?accent():0xFF657168);
         }
         g.disableScissor();
-        if(names.length*57>viewportBottom-viewportTop){
-            int trackH=viewportBottom-viewportTop,thumb=Math.max(24,trackH*trackH/(names.length*57));
-            int maxScroll=Math.max(1,names.length*57-trackH);
+        if(contentH>viewportBottom-viewportTop){
+            int trackH=viewportBottom-viewportTop,thumb=Math.max(28,trackH*trackH/contentH);
+            int maxScroll=Math.max(1,contentH-trackH);
             int thumbY=viewportTop+(trackH-thumb)*(-scroll)/maxScroll;
-            panel(g,x+W-197,viewportTop,2,trackH,0xFF26372B);
-            panel(g,x+W-197,thumbY,2,thumb,accent());
+            panel(g,x+contentW-3,viewportTop,2,trackH,0xFF26372B);
+            panel(g,x+contentW-3,thumbY,2,thumb,accent());
         }
     }
 
     private void drawHandEditor(GuiGraphics g,int x,int y,int mx,int my){
-        int previewX=x,previewY=y+2,previewW=W-190,previewH=145;
+        int previewX=x,previewY=y+2,previewW=W-200,previewH=130;
         panel(g,previewX,previewY,previewW,previewH,0xFF0D1711);
         label(g,"ПРАВАЯ РУКА",previewX+18,previewY+12,selectedHand==0?accent():MUTED);
         label(g,"ЛЕВАЯ РУКА",previewX+previewW-130,previewY+12,selectedHand==1?accent():MUTED);
@@ -139,7 +142,7 @@ public final class AngelMenu extends Screen {
         label(g,"ЩИТ",previewX+previewW-72,previewY+124,MUTED);
         label(g,"Зажми предмет и перетаскивай его мышью",previewX+18,previewY+previewH+7,accent());
 
-        int settingsY=previewY+previewH+24;
+        int settingsY=previewY+previewH+22;
         panel(g,x,settingsY,W-190,1,0xFF294333);
         label(g,"НАСТРОЙКИ "+(selectedHand==0?"ПРАВОЙ РУКИ":"ЛЕВОЙ РУКИ"),x+10,settingsY+12,WHITE);
         float[] values=handValues();String[] labels={"ПОЗИЦИЯ X","ПОЗИЦИЯ Y","ГЛУБИНА Z","ПОВОРОТ X","ПОВОРОТ Y","ПОВОРОТ Z","МАСШТАБ"};
@@ -147,30 +150,30 @@ public final class AngelMenu extends Screen {
         float[] maxs={.75F,.75F,.75F,180,180,180,2.5F};
         int rowY=settingsY+29;
         for(int i=0;i<labels.length;i++){
-            int yy=rowY+i*22;label(g,labels[i],x+10,yy, MUTED);
+            int yy=rowY+i*25;label(g,labels[i],x+10,yy, MUTED);
             label(g,String.format(java.util.Locale.ROOT,i<3?"%.2f":i<6?"%.0f°":"%.2f×",values[i]),x+W-275,yy,accent());
             drawSlider(g,x+125,yy+7,W-330,mx,values[i],mins[i],maxs[i]);
         }
-        int presetY=settingsY+194;
-        label(g,"FAST POSITION",x+10,presetY+5,MUTED);
-        drawPreset(g,x+100,presetY,82,"FAST POS");
-        drawPreset(g,x+186,presetY,40,"0°");
-        drawPreset(g,x+230,presetY,100,"90° HORIZ");
-        drawPreset(g,x+334,presetY,36,"-90°");
+        int presetY=settingsY+222;
+        label(g,"FAST POSITION",x+10,presetY+7,accent());
+        drawPreset(g,x+135,presetY,130,"FAST POSITION");
+        drawPreset(g,x+273,presetY,58,"0°");
+        drawPreset(g,x+339,presetY,116,"90° HORIZONTAL");
+        drawPreset(g,x+463,presetY,62,"-90°");
     }
     private void drawPreset(GuiGraphics g,int x,int y,int w,String text){
-        panel(g,x,y,w,22,0xFF171717);
-        panel(g,x,y,w,1,0xFFFFFFFF);
-        panel(g,x,y+21,w,1,0xFF777777);
-        label(g,text,x+5,y+7,WHITE);
+        panel(g,x,y,w,28,0xFF171D19);
+        panel(g,x,y,w,1,accent());
+        panel(g,x,y+27,w,1,0xFF657168);
+        label(g,text,x+7,y+10,WHITE);
     }
     private void applyFastPosition(){
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
-            c.handX=.06F;c.handY=.04F;c.handZ=0F;
+            c.handX=.10F;c.handY=.04F;c.handZ=0F;
             c.handRotationX=0F;c.handRotationY=0F;c.handRotation=55F;c.itemScale=1.05F;
         }else{
-            c.offHandX=.06F;c.offHandY=.04F;c.offHandZ=0F;
+            c.offHandX=.10F;c.offHandY=.04F;c.offHandZ=0F;
             c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=55F;c.offHandScale=1.05F;
         }
         save();sound();
@@ -183,7 +186,7 @@ public final class AngelMenu extends Screen {
         int px=x+(int)(t*w);panel(g,x,y,Math.max(1,px-x),4,accent());panel(g,px-4,y-4,8,12,accent());
     }
     private void setSlider(int id,double mouseX){
-        int x=left()+166+125,w=W-330;float t=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)w));
+        int x=left()+176+170,w=W-390;float t=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)w));
         float[] mins={-.75F,-.75F,-.75F,-180,-180,-180,.1F},maxs={.75F,.75F,.75F,180,180,180,2.5F};
         float value=mins[id]+t*(maxs[id]-mins[id]);var c=AngelClient.CONFIG;
         if(selectedHand==0){switch(id){case 0->c.handX=value;case 1->c.handY=value;case 2->c.handZ=value;case 3->c.handRotationX=value;case 4->c.handRotationY=value;case 5->c.handRotation=value;case 6->c.itemScale=value;}}
@@ -191,7 +194,7 @@ public final class AngelMenu extends Screen {
         save();
     }
     private void selectAndDrag(double mx,double my){
-        int x=left()+166,py=top()+76,pw=W-190;
+        int x=left()+176,py=top()+88,pw=W-200;
         int rx=x+pw/4+Math.round(AngelClient.CONFIG.handX*90),ry=py+100-Math.round(AngelClient.CONFIG.handY*90);
         int lx=x+pw*3/4+Math.round(AngelClient.CONFIG.offHandX*90),ly=py+100-Math.round(AngelClient.CONFIG.offHandY*90);
         if(Math.abs(mx-rx)<=30&&Math.abs(my-ry)<=30)selectedHand=0;
@@ -216,28 +219,28 @@ public final class AngelMenu extends Screen {
         if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;scrollDragging=false;sound();return true;}
         int cx=x+166;
         if(page!=2){
-            int viewportTop=y+76,viewportBottom=y+H-130,trackX=x+W-197;
-            int trackH=viewportBottom-viewportTop,content=(page==0?5:6)*57;
+            int viewportTop=y+88,viewportBottom=y+H-82,trackX=x+W-203;
+            int trackH=viewportBottom-viewportTop,content=((page==0?5:6)+1)/2*88;
             if(mx>=trackX-5&&mx<=trackX+6&&my>=viewportTop&&my<=viewportBottom&&content>trackH){
                 scrollDragging=true;
                 setScrollFromMouse(my,viewportTop,viewportBottom,content);
                 return true;
             }
-            String[] names=titles(page==0);int[] ids=ids(page==0);
-            for(int i=0;i<names.length;i++){int yy=viewportTop+scroll+i*57;if(mx>=cx&&mx<=x+W-24&&my>=yy&&my<=yy+48){toggle(ids[i]);sound();return true;}}
+            String[] names=titles(page==0);int[] ids=ids(page==0);int cw=(W-200-14)/2;
+            for(int i=0;i<names.length;i++){int col=i%2,row=i/2,xx=cx+col*(cw+14),yy=viewportTop+scroll+row*88;if(mx>=xx&&mx<=xx+cw&&my>=yy&&my<=yy+76){toggle(ids[i]);sound();return true;}}
         }else{
-            int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
-            int presetY=settingsY+194;
+            int previewY=y+88+2,settingsY=previewY+130+22,rowY=settingsY+29;
+            int presetY=settingsY+222;
             if(my>=presetY&&my<=presetY+24){
-                int px=mx-(x+166);
-                if(px>=100&&px<182){applyFastPosition();return true;}
-                float angle=px>=230&&px<330?90F:px>=334&&px<370?-90F:0F;
-                if((px>=186&&px<226)||(px>=230&&px<330)||(px>=334&&px<370)){
+                int px=mx-(x+176);
+                if(px>=135&&px<265){applyFastPosition();return true;}
+                float angle=px>=339&&px<455?90F:px>=463&&px<525?-90F:0F;
+                if((px>=273&&px<331)||(px>=339&&px<455)||(px>=463&&px<525)){
                     if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
                     save();sound();return true;
                 }
             }
-            for(int i=0;i<7;i++){int yy=rowY+i*22;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
+            for(int i=0;i<7;i++){int yy=rowY+i*25;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
             selectAndDrag(e.x(),e.y());if(handDragging)return true;
         }
         return super.mouseClicked(e,doubleClick);
@@ -245,7 +248,7 @@ public final class AngelMenu extends Screen {
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){
         if(e.button()!=0)return super.mouseDragged(e,dx,dy);
         if(scrollDragging&&page!=2){
-            int y=top(),viewportTop=y+76,viewportBottom=y+H-130,content=(page==0?5:6)*57;
+            int y=top(),viewportTop=y+88,viewportBottom=y+H-82,content=((page==0?5:6)+1)/2*88;
             setScrollFromMouse((int)e.y(),viewportTop,viewportBottom,content);return true;
         }
         if(activeSlider>=0&&page==2){setSlider(activeSlider,e.x());return true;}
@@ -265,7 +268,7 @@ public final class AngelMenu extends Screen {
         scroll=-(int)(t*maxScroll);
     }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
-        if(page!=2){int viewport=(top()+H-130)-(top()+76);int content=(page==0?5:6)*57;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
+        if(page!=2){int viewport=(top()+H-82)-(top()+88);int content=((page==0?5:6)+1)/2*88;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
     private int yBottom(){return top()+H-40;}
