@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.angelclient.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ItemInHandRendererMixin"],
+  "client": ["ItemInHandRendererMixin", "TitleScreenMixin"],
   "injectors": { "defaultRequire": 1 }
 }
