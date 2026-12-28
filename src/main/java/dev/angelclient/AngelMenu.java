@@ -73,17 +73,17 @@ public final class AngelMenu extends Screen {
 
     private String[] titles(boolean hud){return hud
         ?new String[]{"ANGEL HUD","ARMOR HUD","COORDINATES","FPS COUNTER","TARGET HUD"}
-        :new String[]{"FULLBRIGHT","PLAYER ESP","HAND AURA","PARTICLES","HIT EFFECTS"};}
+        :new String[]{"FULLBRIGHT","PLAYER ESP","HAND AURA","PARTICLES","HIT BUBBLE","HIT SOUND"};}
     private String[] descriptions(boolean hud){return hud
         ?new String[]{"Основная панель клиента","Прочность экипировки в процентах","Координаты игрока","Счётчик кадров","Информация о выбранной цели"}
-        :new String[]{"Яркость в тёмных местах","Подсветка других игроков","Частицы возле правой руки","Космические частицы","Эффект и звук при ударе"};}
-    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10};}
+        :new String[]{"Яркость в тёмных местах","Подсветка других игроков","Частицы возле правой руки","Космические частицы","Кольцо частиц при попадании","Звук при попадании по цели"};}
+    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,11,12};}
     private boolean enabled(int id){return switch(id){
         case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;
         case 2->AngelClient.CONFIG.coordinates;case 8->AngelClient.CONFIG.fps;
         case 3->AngelClient.CONFIG.fullbright;case 4->AngelClient.CONFIG.playerEsp;
         case 5->AngelClient.CONFIG.handAura;case 6->AngelClient.CONFIG.particles;
-        case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitEffects;default->false;};}
+        case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitBubble;case 11->AngelClient.CONFIG.hitSound;default->false;};}
     private void drawModuleList(GuiGraphics g,int x,int y,int mx,int my,boolean hud){
         String[] names=titles(hud),subs=descriptions(hud);int[] ids=ids(hud);
         int viewportTop=y+2,viewportBottom=top()+H-130;
@@ -166,7 +166,7 @@ public final class AngelMenu extends Screen {
         case 0->c.hud=!c.hud;case 1->c.armorHud=!c.armorHud;case 2->c.coordinates=!c.coordinates;
         case 8->c.fps=!c.fps;case 3->c.fullbright=!c.fullbright;case 4->c.playerEsp=!c.playerEsp;
         case 5->c.handAura=!c.handAura;case 6->c.particles=!c.particles;case 7->c.targetHud=!c.targetHud;
-        case 10->c.hitEffects=!c.hitEffects;}save();}
+        case 10->c.hitBubble=!c.hitBubble;case 11->c.hitSound=!c.hitSound;}save();}
 
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
         if(e.button()!=0)return super.mouseClicked(e,doubleClick);
@@ -179,7 +179,7 @@ public final class AngelMenu extends Screen {
         if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;sound();return true;}
         int cx=x+166;
         if(page!=2){
-            String[] names=titles(page==0);int[] ids=ids(page==0);int viewportTop=y+76+2,viewportBottom=y+H-40;
+            String[] names=titles(page==0);int[] ids=ids(page==0);int viewportTop=y+76+2,viewportBottom=y+H-130;
             for(int i=0;i<names.length;i++){int yy=viewportTop+scroll+i*57;if(mx>=cx&&mx<=x+W-24&&my>=yy&&my<=yy+48){toggle(ids[i]);sound();return true;}}
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
@@ -200,7 +200,7 @@ public final class AngelMenu extends Screen {
     }
     @Override public boolean mouseReleased(MouseButtonEvent e){handDragging=false;activeSlider=-1;return super.mouseReleased(e);}
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
-        if(page!=2){int viewport=(top()+H-130)-(top()+76+2);int content=5*57;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
+        if(page!=2){int viewport=(top()+H-130)-(top()+76+2);int content=(page==0?5:6)*57;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
     private int yBottom(){return top()+H-40;}
