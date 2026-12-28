@@ -22,8 +22,8 @@ public final class AngelMenu extends Screen {
 
     public AngelMenu(){super(Component.literal("ANGEL - VISUALS"));}
     @Override protected void init(){
-        W=Math.min(720,Math.max(440,(int)(width*0.74F)));
-        H=Math.min(460,Math.max(300,(int)(height*0.72F)));
+        W=Math.min(width-24,Math.min(720,Math.max(360,(int)(width*0.74F))));
+        H=Math.min(height-24,Math.min(460,Math.max(280,(int)(height*0.72F))));
         super.init();
     }
     private int accent(){return AngelClient.CONFIG==null?0xFF48E879:AngelClient.CONFIG.accentColor;}
