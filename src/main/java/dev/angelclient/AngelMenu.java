@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class AngelMenu extends Screen {
-    private static final int W=900,H=560;
+    private int W=900,H=560;
     private static final int BG=0xF20A100C,CARD=0xFF121F17,CARD_HOVER=0xFF1A3021,GREEN_DARK=0xFF176B36;
     private static final int WHITE=0xFFF0F7F1,MUTED=0xFF91A99A;
     private static final int[] ACCENTS={0xFF48E879,0xFF38D9FF,0xFFA78BFA,0xFFFFB84D,0xFFFF6685,0xFFF2F5F2,0xFFFF884D,0xFF4D8DFF};
@@ -21,6 +21,11 @@ public final class AngelMenu extends Screen {
     private double lastMouseX,lastMouseY;
 
     public AngelMenu(){super(Component.literal("ANGEL - VISUALS"));}
+    @Override protected void init(){
+        W=Math.max(520,Math.min(900,width-40));
+        H=Math.max(360,Math.min(560,height-40));
+        super.init();
+    }
     private int accent(){return AngelClient.CONFIG==null?0xFF48E879:AngelClient.CONFIG.accentColor;}
     private int panelColor(){return AngelClient.CONFIG==null?0xFF121F17:AngelClient.CONFIG.panelColor;}
     private int cardColor(boolean hover){int c=panelColor();if(!hover)return c;int r=Math.min(255,((c>>16)&255)+12),gg=Math.min(255,((c>>8)&255)+12),b=Math.min(255,(c&255)+12);return 0xFF000000|(r<<16)|(gg<<8)|b;}
@@ -125,7 +130,7 @@ public final class AngelMenu extends Screen {
     }
 
     private void drawHandEditor(GuiGraphics g,int x,int y,int mx,int my){
-        int previewX=x,previewY=y+2,previewW=W-200,previewH=130;
+        int previewX=x,previewY=y+2,previewW=W-200,previewH=Math.min(130,Math.max(76,H-330));
         panel(g,previewX,previewY,previewW,previewH,0xFF0D1711);
         label(g,"ПРАВАЯ РУКА",previewX+18,previewY+12,selectedHand==0?accent():MUTED);
         label(g,"ЛЕВАЯ РУКА",previewX+previewW-130,previewY+12,selectedHand==1?accent():MUTED);
@@ -142,7 +147,7 @@ public final class AngelMenu extends Screen {
         label(g,"ЩИТ",previewX+previewW-72,previewY+124,MUTED);
         label(g,"Зажми предмет и перетаскивай его мышью",previewX+18,previewY+previewH+7,accent());
 
-        int settingsY=previewY+previewH+22;
+        int settingsY=previewY+previewH+(H<500?14:22);
         panel(g,x,settingsY,W-190,1,0xFF294333);
         label(g,"НАСТРОЙКИ "+(selectedHand==0?"ПРАВОЙ РУКИ":"ЛЕВОЙ РУКИ"),x+10,settingsY+12,WHITE);
         float[] values=handValues();String[] labels={"ПОЗИЦИЯ X","ПОЗИЦИЯ Y","ГЛУБИНА Z","ПОВОРОТ X","ПОВОРОТ Y","ПОВОРОТ Z","МАСШТАБ"};
@@ -150,11 +155,11 @@ public final class AngelMenu extends Screen {
         float[] maxs={.75F,.75F,.75F,180,180,180,2.5F};
         int rowY=settingsY+29;
         for(int i=0;i<labels.length;i++){
-            int yy=rowY+i*25;label(g,labels[i],x+10,yy, MUTED);
+            int yy=rowY+i*(H<500?21:25);label(g,labels[i],x+10,yy, MUTED);
             label(g,String.format(java.util.Locale.ROOT,i<3?"%.2f":i<6?"%.0f°":"%.2f×",values[i]),x+W-275,yy,accent());
             drawSlider(g,x+170,yy+7,W-470,mx,values[i],mins[i],maxs[i]);
         }
-        int presetY=settingsY+222;
+        int presetY=Math.min(settingsY+(H<500?180:222),top()+H-35);
         label(g,"FAST POSITION",x+10,presetY+7,accent());
         drawPreset(g,x+135,presetY,130,"FAST POSITION");
         drawPreset(g,x+273,presetY,58,"0°");
@@ -231,7 +236,7 @@ public final class AngelMenu extends Screen {
         }else{
             int previewY=y+88+2,settingsY=previewY+130+22,rowY=settingsY+29;
             int presetY=settingsY+222;
-            if(my>=presetY&&my<=presetY+24){
+            if(my>=presetY&&my<=presetY+28){
                 int px=mx-(x+176);
                 if(px>=135&&px<265){applyFastPosition();return true;}
                 float angle=px>=339&&px<455?90F:px>=463&&px<525?-90F:0F;
@@ -240,7 +245,7 @@ public final class AngelMenu extends Screen {
                     save();sound();return true;
                 }
             }
-            for(int i=0;i<7;i++){int yy=rowY+i*25;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
+            for(int i=0;i<7;i++){int yy=rowY+i*(H<500?21:25);if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
             selectAndDrag(e.x(),e.y());if(handDragging)return true;
         }
         return super.mouseClicked(e,doubleClick);
