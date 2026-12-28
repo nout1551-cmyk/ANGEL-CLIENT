@@ -131,12 +131,40 @@ public final class AngelMenu extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick) {
         if(e.button()!=0)return super.mouseClicked(e,doubleClick);
         int x=left(),y=top(),mx=(int)e.x(),my=(int)e.y();
-        if(mx<x+10||mx>x+116)return super.mouseClicked(e,doubleClick);
-        if(my>=y+92&&my<=y+129)page=0;
-        else if(my>=y+139&&my<=y+176)page=1;
-        else if(my>=y+186&&my<=y+223)page=2;
-        else return super.mouseClicked(e,doubleClick);
-        sound(); return true;
+        if(mx>=x+10&&mx<=x+116) {
+            if(my>=y+92&&my<=y+129)page=0;
+            else if(my>=y+139&&my<=y+176)page=1;
+            else if(my>=y+186&&my<=y+223)page=2;
+            else return super.mouseClicked(e,doubleClick);
+            sound(); return true;
+        }
+        if(page==0||page==1) {
+            int[] rows=page==0?new int[]{76,126,176,226,276}:new int[]{76,126,176,226,276};
+            int[] ids=page==0?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10};
+            for(int i=0;i<rows.length;i++) if(mx>=x+148&&mx<=x+W-26&&my>=y+rows[i]&&my<=y+rows[i]+42) {
+                switch(ids[i]) {
+                    case 0->AngelClient.CONFIG.hud=!AngelClient.CONFIG.hud;
+                    case 1->AngelClient.CONFIG.armorHud=!AngelClient.CONFIG.armorHud;
+                    case 2->AngelClient.CONFIG.coordinates=!AngelClient.CONFIG.coordinates;
+                    case 8->AngelClient.CONFIG.fps=!AngelClient.CONFIG.fps;
+                    case 7->AngelClient.CONFIG.targetHud=!AngelClient.CONFIG.targetHud;
+                    case 3->AngelClient.CONFIG.fullbright=!AngelClient.CONFIG.fullbright;
+                    case 4->AngelClient.CONFIG.playerEsp=!AngelClient.CONFIG.playerEsp;
+                    case 5->AngelClient.CONFIG.handAura=!AngelClient.CONFIG.handAura;
+                    case 6->AngelClient.CONFIG.particles=!AngelClient.CONFIG.particles;
+                    case 10->AngelClient.CONFIG.hitEffects=!AngelClient.CONFIG.hitEffects;
+                }
+                AngelClient.CONFIG.save();sound();return true;
+            }
+        }
+        if(page==2) {
+            int[] rows={72,116,160,204,248,292};
+            for(int i=0;i<rows.length;i++) if(my>=y+rows[i]+18&&my<=y+rows[i]+34) {
+                setSlider(i,e.x());sound();return true;
+            }
+            if(my>=y+331&&my<=y+343){setSlider(6,e.x());sound();return true;}
+        }
+        return super.mouseClicked(e,doubleClick);
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy) {
