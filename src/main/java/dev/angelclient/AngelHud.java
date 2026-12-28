@@ -32,6 +32,22 @@ public final class AngelHud {
             g.fill(x + 8, y + height - 2, x + width - 8, y + height - 1, 0x5548E879);
         }
 
+        int infoY = 36;
+        if (AngelClient.CONFIG.coordinates) {
+            String coords = String.format(java.util.Locale.ROOT, "XYZ  %d  %d  %d",
+                    player.getBlockX(), player.getBlockY(), player.getBlockZ());
+            int chipW = client.font.width(coords) + 18;
+            drawCapsule(g, 8, infoY, chipW, 20, 0xD90A120D);
+            g.drawString(client.font, coords, 17, infoY + 6, 0xFFE7F4EA, false);
+            infoY += 24;
+        }
+        if (AngelClient.CONFIG.fps) {
+            String fpsText = "FPS  " + client.getFps();
+            int chipW = client.font.width(fpsText) + 18;
+            drawCapsule(g, 8, infoY, chipW, 20, 0xD90A120D);
+            g.drawString(client.font, fpsText, 17, infoY + 6, accent, false);
+        }
+
         if (AngelClient.CONFIG.targetHud && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target.isAlive()) {
             int x = client.getWindow().getGuiScaledWidth() / 2 + 12;
