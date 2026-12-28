@@ -94,7 +94,7 @@ public final class AngelMenu extends Screen {
         :new String[]{"FULLBRIGHT","PLAYER ESP","HAND AURA","PARTICLES","HIT BUBBLE","HIT SOUND"};}
     private String[] descriptions(boolean hud){return hud
         ?new String[]{"Основная панель клиента","Прочность экипировки в процентах","Координаты игрока","Счётчик кадров","Информация о выбранной цели"}
-        :new String[]{"Яркость в тёмных местах","Подсветка других игроков","Частицы возле правой руки","Космические частицы","Кольцо частиц при попадании","Звук при попадании по цели"};}
+        :new String[]{"Освещает тёмные пещеры и места","Показывает контур других игроков","Эффект частиц рядом с рукой","Добавляет частицы вокруг игрока","Вспышка частиц при ударе по цели","Звук при успешном попадании"};}
     private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10,11};}
     private boolean enabled(int id){return switch(id){
         case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;
@@ -114,9 +114,10 @@ public final class AngelMenu extends Screen {
             panel(g,xx,yy,colW,cardH,cardColor(hover));
             panel(g,xx+12,yy+13,3,cardH-26,on?accent():0xFF35453A);
             label(g,fit(names[i],colW-88),xx+25,yy+10,WHITE);
-            String[] desc=wrap(subs[i],colW-92);
-            label(g,desc[0],xx+25,yy+34,MUTED);
-            if(!desc[1].isEmpty())label(g,desc[1],xx+25,yy+48,MUTED);
+            String[] desc=wrapThree(subs[i],colW-88);
+            label(g,desc[0],xx+25,yy+33,MUTED);
+            if(!desc[1].isEmpty())label(g,desc[1],xx+25,yy+46,MUTED);
+            if(!desc[2].isEmpty())label(g,desc[2],xx+25,yy+59,MUTED);
             int tx=xx+colW-54,ty=yy+31;
             drawToggle(g,tx,ty,on);
         }
@@ -131,14 +132,17 @@ public final class AngelMenu extends Screen {
     }
 
     private String fit(String value,int maxWidth){String s=value;while(!s.isEmpty()&&font.width(s)>maxWidth)s=s.substring(0,s.length()-1);return s;}
-    private String[] wrap(String value,int maxWidth){
-        String first="",second="";
+    private String[] wrapThree(String value,int maxWidth){
+        String[] lines={"","",""};
+        int line=0;
         for(String word:value.split(" ")){
-            String candidate=first.isEmpty()?word:first+" "+word;
-            if(font.width(candidate)<=maxWidth)first=candidate;
-            else second=second.isEmpty()?word:second+" "+word;
+            String candidate=lines[line].isEmpty()?word:lines[line]+" "+word;
+            if(font.width(candidate)<=maxWidth)lines[line]=candidate;
+            else if(line<2){line++;lines[line]=word;}
+            else lines[line]=fit(lines[line],maxWidth);
         }
-        return new String[]{first,fit(second,maxWidth)};
+        for(int i=0;i<3;i++)lines[i]=fit(lines[i],maxWidth);
+        return lines;
     }
     private void drawToggle(GuiGraphics g,int x,int y,boolean on){
         pill(g,x,y,38,18,on?((accent()&0x00FFFFFF)|0x66000000):0xFF303A35);
@@ -211,10 +215,10 @@ public final class AngelMenu extends Screen {
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
             c.handX=.08F;c.handY=.02F;c.handZ=0F;
-            c.handRotationX=0F;c.handRotationY=90F;c.handRotation=45F;c.itemScale=.90F;
+            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=45F;c.itemScale=.90F;
         }else{
             c.offHandX=-.08F;c.offHandY=.02F;c.offHandZ=0F;
-            c.offHandRotationX=0F;c.offHandRotationY=-90F;c.offHandRotation=45F;c.offHandScale=.90F;
+            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=45F;c.offHandScale=.90F;
         }
         save();sound();
     }
@@ -309,7 +313,7 @@ public final class AngelMenu extends Screen {
         scroll=-(int)(t*maxScroll);
     }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
-        if(page!=2){int viewport=(top()+H-82)-(top()+88);int content=((page==0?5:6)+1)/2*88;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
+        if(page!=2){int viewport=(top()+H-82)-(top()+88);int content=((page==0?5:6)+1)/2*96;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
         int handViewport=(top()+H-72)-(top()+88);int handContent=2+112+22+29+7*25+12+28;int handMax=Math.max(0,handContent-handViewport);handScroll=(int)clamp(handScroll+(verticalAmount>0?36:-36),0,handMax);return true;
     }
     private int yBottom(){return top()+H-40;}
