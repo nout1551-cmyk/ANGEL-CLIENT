@@ -183,7 +183,7 @@ public final class AngelMenu extends Screen {
             for(int i=0;i<names.length;i++){int yy=viewportTop+scroll+i*57;if(mx>=cx&&mx<=x+W-24&&my>=yy&&my<=yy+48){toggle(ids[i]);sound();return true;}}
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
-            for(int i=0;i<7;i++){int yy=rowY+i*25;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
+            for(int i=0;i<7;i++){int yy=rowY+i*20;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
             selectAndDrag(e.x(),e.y());if(handDragging)return true;
         }
         return super.mouseClicked(e,doubleClick);
