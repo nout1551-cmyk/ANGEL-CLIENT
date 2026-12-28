@@ -203,7 +203,7 @@ public final class AngelMenu extends Screen {
                 setScrollFromMouse(my,viewportTop,viewportBottom,content);
                 return true;
             }
-            String[] names=titles(page==0);int[] ids=ids(page==0);int viewportTop=y+76+2,viewportBottom=y+H-130;
+            String[] names=titles(page==0);int[] ids=ids(page==0);
             for(int i=0;i<names.length;i++){int yy=viewportTop+scroll+i*57;if(mx>=cx&&mx<=x+W-24&&my>=yy&&my<=yy+48){toggle(ids[i]);sound();return true;}}
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
