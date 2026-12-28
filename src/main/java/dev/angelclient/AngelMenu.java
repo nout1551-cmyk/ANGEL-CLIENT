@@ -146,15 +146,28 @@ public final class AngelMenu extends Screen {
             drawSlider(g,x+125,yy+7,W-330,mx,values[i],mins[i],maxs[i]);
         }
         int presetY=settingsY+171;
-        label(g,"ОРИЕНТАЦИЯ",x+10,presetY+5,MUTED);
-        drawPreset(g,x+104,presetY,"0°",0);
-        drawPreset(g,x+174,presetY,"90°  ГОРИЗОНТАЛЬНО",1);
-        drawPreset(g,x+294,presetY,"-90°",2);
+        label(g,"FAST POSITION",x+10,presetY+5,MUTED);
+        drawPreset(g,x+104,presetY,92,"FAST POSITION");
+        drawPreset(g,x+201,presetY,48,"0°");
+        drawPreset(g,x+254,presetY,105,"90° HORIZONTAL");
+        drawPreset(g,x+364,presetY,48,"-90°");
     }
-    private void drawPreset(GuiGraphics g,int x,int y,String text,int id){
-        panel(g,x,y,id==1?112:58,20,0xFF1A3021);
-        panel(g,x,y,id==1?112:58,1,accent());
-        label(g,text,x+6,y+6,WHITE);
+    private void drawPreset(GuiGraphics g,int x,int y,int w,String text){
+        panel(g,x,y,w,22,0xFF171717);
+        panel(g,x,y,w,1,0xFFFFFFFF);
+        panel(g,x,y+21,w,1,0xFF777777);
+        label(g,text,x+5,y+7,WHITE);
+    }
+    private void applyFastPosition(){
+        var c=AngelClient.CONFIG;
+        if(selectedHand==0){
+            c.handX=.06F;c.handY=.04F;c.handZ=0F;
+            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=55F;c.itemScale=1.05F;
+        }else{
+            c.offHandX=.06F;c.offHandY=.04F;c.offHandZ=0F;
+            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=55F;c.offHandScale=1.05F;
+        }
+        save();sound();
     }
     private float[] handValues(){var c=AngelClient.CONFIG;return selectedHand==0
         ?new float[]{c.handX,c.handY,c.handZ,c.handRotationX,c.handRotationY,c.handRotation,c.itemScale}
@@ -208,10 +221,14 @@ public final class AngelMenu extends Screen {
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
             int presetY=settingsY+171;
-            if(my>=presetY&&my<=presetY+22&&mx>=x+166+104&&mx<=x+166+360){
-                float angle=mx>=x+166+174&&mx<x+166+286?90F:mx>=x+166+294&&mx<x+166+360?-90F:0F;
-                if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
-                save();sound();return true;
+            if(my>=presetY&&my<=presetY+24){
+                int px=mx-(x+166);
+                if(px>=104&&px<196){applyFastPosition();return true;}
+                float angle=px>=254&&px<359?90F:px>=364&&px<412?-90F:0F;
+                if((px>=201&&px<249)||(px>=254&&px<359)||(px>=364&&px<412)){
+                    if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
+                    save();sound();return true;
+                }
             }
             for(int i=0;i<7;i++){int yy=rowY+i*20;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
             selectAndDrag(e.x(),e.y());if(handDragging)return true;
