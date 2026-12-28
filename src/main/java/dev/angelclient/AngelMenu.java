@@ -91,17 +91,17 @@ public final class AngelMenu extends Screen {
 
     private String[] titles(boolean hud){return hud
         ?new String[]{"ANGEL HUD","ARMOR HUD","COORDINATES","FPS COUNTER","TARGET HUD"}
-        :new String[]{"FULLBRIGHT","PLAYER ESP","HAND AURA","PARTICLES","HIT BUBBLE","HIT SOUND"};}
+        :new String[]{"FULLBRIGHT","PLAYER ESP","HAND AURA","PARTICLES","HIT BUBBLE","HIT SOUND","SCREEN STRETCH 4:3"};}
     private String[] descriptions(boolean hud){return hud
         ?new String[]{"Основная панель клиента","Прочность экипировки в процентах","Координаты игрока","Счётчик кадров","Информация о выбранной цели"}
-        :new String[]{"Освещает тёмные пещеры и места","Показывает контур других игроков","Эффект частиц рядом с рукой","Добавляет частицы вокруг игрока","Вспышка частиц при ударе по цели","Звук при успешном попадании"};}
-    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10,11};}
+        :new String[]{"Освещает тёмные пещеры и места","Показывает контур других игроков","Эффект частиц рядом с рукой","Добавляет частицы вокруг игрока","Вспышка частиц при ударе по цели","Звук при успешном попадании","Растягивает изображение под формат 4:3"};}
+    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10,11,12};}
     private boolean enabled(int id){return switch(id){
         case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;
         case 2->AngelClient.CONFIG.coordinates;case 8->AngelClient.CONFIG.fps;
         case 3->AngelClient.CONFIG.fullbright;case 4->AngelClient.CONFIG.playerEsp;
         case 5->AngelClient.CONFIG.handAura;case 6->AngelClient.CONFIG.particles;
-        case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitBubble;case 11->AngelClient.CONFIG.hitSound;default->false;};}
+        case 7->AngelClient.CONFIG.targetHud;case 10->AngelClient.CONFIG.hitBubble;case 11->AngelClient.CONFIG.hitSound;case 12->AngelClient.CONFIG.stretch43;default->false;};}
     private void drawModuleList(GuiGraphics g,int x,int y,int mx,int my,boolean hud){
         String[] names=titles(hud),subs=descriptions(hud);int[] ids=ids(hud);
         int viewportTop=y,viewportBottom=top()+H-82;
@@ -215,10 +215,10 @@ public final class AngelMenu extends Screen {
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
             c.handX=.08F;c.handY=.02F;c.handZ=0F;
-            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=45F;c.itemScale=.90F;
+            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=0F;c.itemScale=.90F;
         }else{
             c.offHandX=-.08F;c.offHandY=.02F;c.offHandZ=0F;
-            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=45F;c.offHandScale=.90F;
+            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=0F;c.offHandScale=.90F;
         }
         save();sound();
     }
@@ -249,7 +249,7 @@ public final class AngelMenu extends Screen {
         case 0->c.hud=!c.hud;case 1->c.armorHud=!c.armorHud;case 2->c.coordinates=!c.coordinates;
         case 8->c.fps=!c.fps;case 3->c.fullbright=!c.fullbright;case 4->c.playerEsp=!c.playerEsp;
         case 5->c.handAura=!c.handAura;case 6->c.particles=!c.particles;case 7->c.targetHud=!c.targetHud;
-        case 10->c.hitBubble=!c.hitBubble;case 11->c.hitSound=!c.hitSound;}save();}
+        case 10->c.hitBubble=!c.hitBubble;case 11->c.hitSound=!c.hitSound;case 12->c.stretch43=!c.stretch43;}save();}
 
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
         if(e.button()!=0)return super.mouseClicked(e,doubleClick);
@@ -313,7 +313,7 @@ public final class AngelMenu extends Screen {
         scroll=-(int)(t*maxScroll);
     }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
-        if(page!=2){int viewport=(top()+H-82)-(top()+88);int content=((page==0?5:6)+1)/2*96;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
+        if(page!=2){int viewport=(top()+H-82)-(top()+88);int content=((page==0?5:7)+1)/2*96;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
         int handViewport=(top()+H-72)-(top()+88);int handContent=2+112+22+29+7*25+12+28;int handMax=Math.max(0,handContent-handViewport);handScroll=(int)clamp(handScroll+(verticalAmount>0?36:-36),0,handMax);return true;
     }
     private int yBottom(){return top()+H-40;}
