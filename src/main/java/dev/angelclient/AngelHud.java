@@ -28,7 +28,7 @@ public final class AngelHud {
                 g.drawString(client.font, "ARMOR " + value, x + width - 58, y + 7,
                         durability <= 20 && durability >= 0 ? 0xFFFF7777 : accent, false);
             }
-            g.fill(x + 8, y + height - 2, x + width - 8, y + height - 1, 0x553FFFFFF);
+            g.fill(x + 8, y + height - 2, x + width - 8, y + height - 1, 0x5548E879);
         }
 
         if (AngelClient.CONFIG.targetHud && client.hitResult instanceof EntityHitResult hit
