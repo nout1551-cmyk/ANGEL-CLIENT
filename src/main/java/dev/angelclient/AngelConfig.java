@@ -8,7 +8,7 @@ import java.nio.file.Path;
 public final class AngelConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("angelclient.json");
-    public boolean hud = true, fullbright = false, handAura = false, playerEsp = false, armorHud = true, coordinates = true, fps = true, particles = true, targetHud = true;
+    public boolean hud = true, fullbright = false, handAura = false, playerEsp = false, armorHud = true, coordinates = true, fps = true, particles = true, targetHud = true, cooldownsHud = true;
     public boolean menuSounds = true, hitEffects = true, hitBubble = true, hitSound = true, stretch43 = false;
     public int accentColor = 0xFF48E879, panelColor = 0xFF121F17;
     public float handX = 0, handY = 0, handZ = 0, handRotation = 0, handRotationX = 0, handRotationY = 0, itemScale = 1;
