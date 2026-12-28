@@ -215,10 +215,10 @@ public final class AngelMenu extends Screen {
         var c=AngelClient.CONFIG;
         if(selectedHand==0){
             c.handX=.08F;c.handY=.02F;c.handZ=0F;
-            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=0F;c.itemScale=.90F;
+            c.handRotationX=0F;c.handRotationY=0F;c.handRotation=35F;c.itemScale=.90F;
         }else{
             c.offHandX=-.08F;c.offHandY=.02F;c.offHandZ=0F;
-            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=0F;c.offHandScale=.90F;
+            c.offHandRotationX=0F;c.offHandRotationY=0F;c.offHandRotation=-35F;c.offHandScale=.90F;
         }
         save();sound();
     }
@@ -264,7 +264,7 @@ public final class AngelMenu extends Screen {
         int cx=x+176;
         if(page!=2){
             int viewportTop=y+88,viewportBottom=y+H-82,trackX=x+W-203;
-            int trackH=viewportBottom-viewportTop,content=((page==0?5:6)+1)/2*96;
+            int trackH=viewportBottom-viewportTop,content=((page==0?5:7)+1)/2*96;
             if(mx>=trackX-5&&mx<=trackX+6&&my>=viewportTop&&my<=viewportBottom&&content>trackH){
                 scrollDragging=true;
                 setScrollFromMouse(my,viewportTop,viewportBottom,content);
