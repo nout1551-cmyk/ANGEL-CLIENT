@@ -152,7 +152,7 @@ public final class AngelMenu extends Screen {
         for(int i=0;i<labels.length;i++){
             int yy=rowY+i*25;label(g,labels[i],x+10,yy, MUTED);
             label(g,String.format(java.util.Locale.ROOT,i<3?"%.2f":i<6?"%.0f°":"%.2f×",values[i]),x+W-275,yy,accent());
-            drawSlider(g,x+125,yy+7,W-330,mx,values[i],mins[i],maxs[i]);
+            drawSlider(g,x+170,yy+7,W-470,mx,values[i],mins[i],maxs[i]);
         }
         int presetY=settingsY+222;
         label(g,"FAST POSITION",x+10,presetY+7,accent());
@@ -186,7 +186,7 @@ public final class AngelMenu extends Screen {
         int px=x+(int)(t*w);panel(g,x,y,Math.max(1,px-x),4,accent());panel(g,px-4,y-4,8,12,accent());
     }
     private void setSlider(int id,double mouseX){
-        int x=left()+176+170,w=W-390;float t=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)w));
+        int x=left()+176+170,w=W-470;float t=(float)Math.max(0,Math.min(1,(mouseX-x)/(double)w));
         float[] mins={-.75F,-.75F,-.75F,-180,-180,-180,.1F},maxs={.75F,.75F,.75F,180,180,180,2.5F};
         float value=mins[id]+t*(maxs[id]-mins[id]);var c=AngelClient.CONFIG;
         if(selectedHand==0){switch(id){case 0->c.handX=value;case 1->c.handY=value;case 2->c.handZ=value;case 3->c.handRotationX=value;case 4->c.handRotationY=value;case 5->c.handRotation=value;case 6->c.itemScale=value;}}
