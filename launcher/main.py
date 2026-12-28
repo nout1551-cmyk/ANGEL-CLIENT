@@ -455,9 +455,8 @@ class AngelLauncher:
                 startupinfo.wShowWindow = 0
                 popen_kwargs["startupinfo"] = startupinfo
             subprocess.Popen(cmd, **popen_kwargs)
-            self.root.after(0,lambda:self.status(
-                "Minecraft запускается… Открой Multiplayer и выбери сервер: " + (self.server.get().strip() or "не указан")
-            ))
+            # Minecraft is an independent process; closing Tk does not stop the game.
+            self.root.after(450, self.root.destroy)
         self.background(work,"Запуск Minecraft…")
 
 def main():
