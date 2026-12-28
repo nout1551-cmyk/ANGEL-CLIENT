@@ -65,7 +65,7 @@ public final class AngelMenu extends Screen {
     }
     private void nav(GuiGraphics g,int x,int y,int mx,int my,int id,String glyph,String name){
         int yy=y+104+id*54;boolean active=page==id,hover=mx>=x+12&&mx<=x+132&&my>=yy&&my<=yy+43;
-        panel(g,x+12,yy,120,43,active?0xFF1D4B2D:hover?0xFF17281C:0);
+        panel(g,x+12,yy,120,43,active?((accent()&0x00FFFFFF)|0x44300000):hover?0xFF17281C:0);
         if(active)panel(g,x+12,yy+7,3,29,accent());
         label(g,glyph,x+27,yy+14,active?accent():MUTED);
         label(g,name,x+52,yy+15,active?WHITE:MUTED);
@@ -77,7 +77,7 @@ public final class AngelMenu extends Screen {
     private String[] descriptions(boolean hud){return hud
         ?new String[]{"Основная панель клиента","Прочность экипировки в процентах","Координаты игрока","Счётчик кадров","Информация о выбранной цели"}
         :new String[]{"Яркость в тёмных местах","Подсветка других игроков","Частицы возле правой руки","Космические частицы","Кольцо частиц при попадании","Звук при попадании по цели"};}
-    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,11,12};}
+    private int[] ids(boolean hud){return hud?new int[]{0,1,2,8,7}:new int[]{3,4,5,6,10,11};}
     private boolean enabled(int id){return switch(id){
         case 0->AngelClient.CONFIG.hud;case 1->AngelClient.CONFIG.armorHud;
         case 2->AngelClient.CONFIG.coordinates;case 8->AngelClient.CONFIG.fps;
@@ -94,7 +94,7 @@ public final class AngelMenu extends Screen {
             panel(g,x,yy,W-190,48,hover?CARD_HOVER:CARD);
             panel(g,x+12,yy+10,3,28,on?accent():0xFF35453A);
             label(g,names[i],x+25,yy+9,WHITE);label(g,subs[i],x+25,yy+27,MUTED);
-            panel(g,x+W-260,yy+12,58,24,on?GREEN_DARK:0xFF29352D);
+            panel(g,x+W-260,yy+12,58,24,on?((accent()&0x00FFFFFF)|0x55300000):0xFF29352D);
             label(g,on?"ON":"OFF",x+W-244,yy+18,on?accent():MUTED);
             panel(g,x+W-210,yy+20,7,8,on?accent():0xFF657168);
         }
