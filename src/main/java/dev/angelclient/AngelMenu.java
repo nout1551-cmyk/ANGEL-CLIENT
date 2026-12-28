@@ -11,12 +11,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class AngelMenu extends Screen {
-    private static final int W=620,H=440;
+    private static final int W=560,H=480;
     private static final int BG=0xF20A100C,CARD=0xFF121F17,CARD_HOVER=0xFF1A3021,GREEN_DARK=0xFF176B36;
     private static final int WHITE=0xFFF0F7F1,MUTED=0xFF91A99A;
     private static final int[] ACCENTS={0xFF48E879,0xFF38D9FF,0xFFA78BFA,0xFFFFB84D,0xFFFF6685,0xFFF2F5F2,0xFFFF884D,0xFF4D8DFF};
     private int page=0,selectedHand=0,scroll=0,activeSlider=-1;
-    private boolean handDragging=false;
+    private boolean handDragging=false,scrollDragging=false;
     private double lastMouseX,lastMouseY;
 
     public AngelMenu(){super(Component.literal("ANGEL - VISUALS"));}
@@ -30,11 +30,18 @@ public final class AngelMenu extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         int x=left(),y=top();
         g.fill(0,0,width,height,0x77000000);
+        for(int i=0;i<95;i++){
+            int sx=(i*173+37)%Math.max(1,width), sy=(i*97+19)%Math.max(1,height);
+            int dot=(i%7==0)?0x663BFF79:0x333C9B55;
+            panel(g,sx,sy,(i%5==0)?2:1,(i%5==0)?2:1,dot);
+        }
         panel(g,x-2,y-2,W+4,H+4,(accent()&0xFFFFFF)|0x77000000);
         panel(g,x,y,W,H,BG); panel(g,x,y,145,H,0xFF0D1711);
         panel(g,x+145,y,W-145,2,accent());
         label(g,"✦",x+18,y+25,accent()); label(g,"ANGEL",x+43,y+19,WHITE);
         label(g,"VISUALS",x+43,y+34,MUTED); label(g,"MINECRAFT 1.21.11",x+18,y+65,0xFF64816D);
+        panel(g,x+17,y+79,110,1,0xFF294333);
+        label(g,"✧  COSMIC UI",x+18,y+92,0xFF79B98A);
         nav(g,x,y,mx,my,0,"▦","HUD"); nav(g,x,y,mx,my,1,"◈","VISUALS"); nav(g,x,y,mx,my,2,"⌁","HAND");
         panel(g,x+16,y+H-48,112,1,0xFF294333);
         label(g,"RIGHT SHIFT",x+18,y+H-35,MUTED); label(g,"● ANGEL CLIENT",x+18,y+H-19,accent());
@@ -138,6 +145,16 @@ public final class AngelMenu extends Screen {
             label(g,String.format(java.util.Locale.ROOT,i<3?"%.2f":i<6?"%.0f°":"%.2f×",values[i]),x+W-275,yy,accent());
             drawSlider(g,x+125,yy+7,W-330,mx,values[i],mins[i],maxs[i]);
         }
+        int presetY=settingsY+171;
+        label(g,"ОРИЕНТАЦИЯ",x+10,presetY+5,MUTED);
+        drawPreset(g,x+104,presetY,"0°",0);
+        drawPreset(g,x+174,presetY,"90°  ГОРИЗОНТАЛЬНО",1);
+        drawPreset(g,x+294,presetY,"-90°",2);
+    }
+    private void drawPreset(GuiGraphics g,int x,int y,String text,int id){
+        panel(g,x,y,id==1?112:58,20,0xFF1A3021);
+        panel(g,x,y,id==1?112:58,1,accent());
+        label(g,text,x+6,y+6,WHITE);
     }
     private float[] handValues(){var c=AngelClient.CONFIG;return selectedHand==0
         ?new float[]{c.handX,c.handY,c.handZ,c.handRotationX,c.handRotationY,c.handRotation,c.itemScale}
@@ -176,13 +193,26 @@ public final class AngelMenu extends Screen {
             int col=(mx-paletteX)/19,row=(my-paletteY)/19,index=row*4+col;
             if(index>=0&&index<ACCENTS.length){AngelClient.CONFIG.accentColor=ACCENTS[index];save();sound();return true;}
         }
-        if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;sound();return true;}
+        if(mx>=x+12&&mx<=x+132){if(my>=y+104&&my<=y+147)page=0;else if(my>=y+158&&my<=y+201)page=1;else if(my>=y+212&&my<=y+255)page=2;else return super.mouseClicked(e,doubleClick);scroll=0;handDragging=false;scrollDragging=false;sound();return true;}
         int cx=x+166;
         if(page!=2){
+            int viewportTop=y+78,viewportBottom=y+H-130,trackX=x+W-197;
+            int trackH=viewportBottom-viewportTop,content=(page==0?5:6)*57;
+            if(mx>=trackX-5&&mx<=trackX+6&&my>=viewportTop&&my<=viewportBottom&&content>trackH){
+                scrollDragging=true;
+                setScrollFromMouse(my,viewportTop,viewportBottom,content);
+                return true;
+            }
             String[] names=titles(page==0);int[] ids=ids(page==0);int viewportTop=y+76+2,viewportBottom=y+H-130;
             for(int i=0;i<names.length;i++){int yy=viewportTop+scroll+i*57;if(mx>=cx&&mx<=x+W-24&&my>=yy&&my<=yy+48){toggle(ids[i]);sound();return true;}}
         }else{
             int previewY=y+76+2,settingsY=previewY+145+24,rowY=settingsY+29;
+            int presetY=settingsY+171;
+            if(my>=presetY&&my<=presetY+22){
+                float angle=mx>=x+166+174&&mx<x+166+286?90F:mx>=x+166+294&&mx<x+166+360?-90F:0F;
+                if(selectedHand==0)AngelClient.CONFIG.handRotation=angle;else AngelClient.CONFIG.offHandRotation=angle;
+                save();sound();return true;
+            }
             for(int i=0;i<7;i++){int yy=rowY+i*20;if(my>=yy-5&&my<=yy+13&&mx>=cx+115&&mx<=x+W-24){activeSlider=i;setSlider(i,e.x());return true;}}
             selectAndDrag(e.x(),e.y());if(handDragging)return true;
         }
@@ -190,6 +220,10 @@ public final class AngelMenu extends Screen {
     }
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){
         if(e.button()!=0)return super.mouseDragged(e,dx,dy);
+        if(scrollDragging&&page!=2){
+            int y=top(),viewportTop=y+78,viewportBottom=y+H-130,content=(page==0?5:6)*57;
+            setScrollFromMouse((int)e.y(),viewportTop,viewportBottom,content);return true;
+        }
         if(activeSlider>=0&&page==2){setSlider(activeSlider,e.x());return true;}
         if(!handDragging||page!=2)return super.mouseDragged(e,dx,dy);
         float mx=(float)(e.x()-lastMouseX),my=(float)(e.y()-lastMouseY);lastMouseX=e.x();lastMouseY=e.y();
@@ -198,7 +232,14 @@ public final class AngelMenu extends Screen {
         else{c.offHandX=clamp(c.offHandX+mx/90F,-.75F,.75F);c.offHandY=clamp(c.offHandY-my/90F,-.75F,.75F);}
         save();return true;
     }
-    @Override public boolean mouseReleased(MouseButtonEvent e){handDragging=false;activeSlider=-1;return super.mouseReleased(e);}
+    @Override public boolean mouseReleased(MouseButtonEvent e){handDragging=false;scrollDragging=false;activeSlider=-1;return super.mouseReleased(e);}
+    private void setScrollFromMouse(int mouseY,int viewportTop,int viewportBottom,int content){
+        int trackH=viewportBottom-viewportTop,maxScroll=Math.max(0,content-trackH);
+        int thumb=Math.max(24,trackH*trackH/Math.max(1,content));
+        int travel=Math.max(1,trackH-thumb);
+        float t=Math.max(0,Math.min(1,(mouseY-viewportTop-thumb/2f)/travel));
+        scroll=-(int)(t*maxScroll);
+    }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         if(page!=2){int viewport=(top()+H-130)-(top()+76+2);int content=(page==0?5:6)*57;int max=Math.max(0,content-viewport);scroll=(int)clamp(scroll+(verticalAmount>0?42:-42),-max,0);return true;}
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
