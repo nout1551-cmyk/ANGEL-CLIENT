@@ -42,7 +42,7 @@ class CosmicButton(tk.Canvas):
         if kwargs or cnf: return super().configure(cnf, **kwargs)
     config = configure
 
-APP_NAME = "ANGEL CLIENT"
+APP_NAME = "ANGEL - VISUALS"
 MC_VERSION = "1.21.11"
 REDIRECT_URL = "https://login.live.com/oauth20_desktop.srf"
 JAVA_RUNTIME = "java-runtime-delta"  # Java 21 for Minecraft 1.20.5+
@@ -74,7 +74,7 @@ def save_config(data):
 class AngelLauncher:
     def __init__(self, root):
         self.root = root
-        self.root.title("ANGEL CLIENT")
+        self.root.title("ANGEL - VISUALS")
         self.root.geometry("900x660")
         self.root.minsize(820, 620)
         self.root.configure(bg="#050A07")
@@ -149,9 +149,8 @@ class AngelLauncher:
 
     def _ui(self):
         h = tk.Frame(self.root, bg="#0B170F", height=104); h.pack(fill="x"); h.pack_propagate(False)
-        tk.Label(h, text="✧", bg="#0B170F", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
-        b = tk.Frame(h, bg="#0A170D"); b.pack(side="left", pady=17)
-        tk.Label(b, text="ANGEL CLIENT", bg="#0A170D", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
+        b = tk.Frame(h, bg="#0A170D"); b.pack(side="left", pady=17, padx=28)
+        tk.Label(b, text="ANGEL - VISUALS", bg="#0A170D", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
         tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0A170D", fg="#A8CDB0", font=("Segoe UI",9,"bold")).pack(anchor="w")
         self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
         self.play = tk.Frame(self.tabs,bg="#0B180F"); self.visual = tk.Frame(self.tabs,bg="#0E1D12"); self.settings = tk.Frame(self.tabs,bg="#0E1D12")
@@ -192,7 +191,8 @@ class AngelLauncher:
         form=tk.Frame(p,bg="#0B180F"); form.pack(fill="both",expand=True,padx=24,pady=(2,6))
         self.mode=tk.StringVar(value=self.config.get("mode","offline"))
         self.nick=tk.StringVar(value=self.config.get("nickname","AngelPlayer"))
-        self.server=tk.StringVar(value=self.config.get("server",""))
+        saved_server=self.config.get("server","")
+        self.server=tk.StringVar(value="" if saved_server=="mc.reallyworld.me" else saved_server)
         self.label(form,"СПОСОБ АВТОРИЗАЦИИ",9,"#9BD6A8",True).pack(anchor="w",pady=(4,6))
         modes=tk.Frame(form,bg="#0B180F"); modes.pack(fill="x")
         tk.Radiobutton(modes,text="Microsoft • лицензия",variable=self.mode,value="microsoft",bg="#0B180F",fg="#E8F7EB",selectcolor="#1B3B26",activebackground="#0B180F",command=self._mode,font=("Segoe UI",10)).pack(side="left",padx=(0,22))
@@ -270,7 +270,7 @@ class AngelLauncher:
         tk.Checkbutton(body, text="Космические звуки интерфейса", variable=self.ui_sounds, bg="#0B180F", fg="#E8E8FF", activebackground="#0B180F", activeforeground="#FFFFFF", selectcolor="#29365A", font=("Segoe UI", 10)).pack(anchor="w", pady=(14, 0))
         self.label(body,"Оперативная память (ГБ)",9,"#B4D9BD",True).pack(anchor="w",pady=(18,5))
         ttk.Combobox(body,textvariable=self.ram,values=["2","3","4","6","8","10","12"],width=10,state="readonly").pack(anchor="w")
-        self.button(body,"СОХРАНИТЬ НАСТРОЙКИ",self.save).pack(anchor="w",pady=20)
+        self.button(body,"СОХРАНИТЬ НАСТРОЙКИ",self.save,True).pack(fill="x",pady=20)
         self.label(body,"Игровые файлы: "+str(MC_DIR),8,"#777782").pack(anchor="w")
 
     def _mode(self):
