@@ -50,7 +50,7 @@ public final class AngelHud {
 
     private static int armorDurabilityPercent(LocalPlayer player) {
         int remaining = 0, maximum = 0;
-        for (ItemStack stack : player.getArmorSlots()) {
+        for (ItemStack stack : player.getInventory().armor) {
             if (stack.isEmpty() || !stack.isDamageableItem()) continue;
             int max = stack.getMaxDamage();
             maximum += max;
