@@ -21,7 +21,7 @@ class CosmicButton(tk.Canvas):
         self.delete("all")
         w, h = int(self.cget("width")), int(self.cget("height"))
         fill = "#20C85A" if self.primary else ("#205B32" if self.hover else "#183522")
-        if not self.enabled: fill = "#252B3A"
+        if not self.enabled: fill = "#26372B"
         edge = "#9BFFB8" if self.primary or self.hover else "#347A49"
         self.create_oval(2, 2, h-2, h-2, fill=fill, outline=edge, width=1)
         self.create_oval(w-h+2, 2, w-2, h-2, fill=fill, outline=edge, width=1)
@@ -74,8 +74,8 @@ class AngelLauncher:
     def __init__(self, root):
         self.root = root
         self.root.title("ANGEL CLIENT")
-        self.root.geometry("940x700")
-        self.root.minsize(850, 650)
+        self.root.geometry("900x660")
+        self.root.minsize(820, 620)
         self.root.configure(bg="#050A07")
         self._cosmos = tk.Canvas(self.root, bg="#050A07", highlightthickness=0, bd=0)
         self._cosmos.place(x=0, y=0, relwidth=1, relheight=1)
@@ -101,8 +101,8 @@ class AngelLauncher:
         w, h = max(1, canvas.winfo_width()), max(1, canvas.winfo_height())
         now = __import__("time").time()
         canvas.delete("cosmic")
-        canvas.create_oval(w * .55, -h * .35, w * 1.15, h * .55, fill="#10152D", outline="", tags="cosmic")
-        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#11132A", outline="", tags="cosmic")
+        canvas.create_oval(w * .55, -h * .35, w * 1.15, h * .55, fill="#102016", outline="", tags="cosmic")
+        canvas.create_oval(-w * .25, h * .55, w * .42, h * 1.25, fill="#111F16", outline="", tags="cosmic")
         for nx, ny, radius, phase in self._cosmic_stars:
             pulse = (math.sin(now * 1.15 + phase) + 1.0) * .5
             x = (nx * w + math.sin(now * .12 + phase) * 5) % w
@@ -116,8 +116,8 @@ class AngelLauncher:
         s = ttk.Style()
         try: s.theme_use("clam")
         except Exception: pass
-        s.configure("TNotebook", background="#0B160F", borderwidth=0)
-        s.configure("TNotebook.Tab", background="#183522", foreground="#E6FFEB", padding=(18, 9), font=("Segoe UI", 10, "bold"))
+        s.configure("TNotebook", background="#0D1A11", borderwidth=0)
+        s.configure("TNotebook.Tab", background="#14291A", foreground="#E6FFEB", padding=(18, 9), font=("Segoe UI", 10, "bold"))
         s.map("TNotebook.Tab", background=[("selected", "#39F27A")], foreground=[("selected", "#07110A")])
         s.configure("Angel.Horizontal.TProgressbar", troughcolor="#1B3B26", background="#39F27A", bordercolor="#1B3B26", lightcolor="#39F27A", darkcolor="#C5EACD", thickness=13)
 
@@ -142,11 +142,11 @@ class AngelLauncher:
         return CosmicButton(parent, text, lambda: (self.play_ui_sound(), command()), primary)
 
     def _ui(self):
-        h = tk.Frame(self.root, bg="#0B1022", height=104); h.pack(fill="x"); h.pack_propagate(False)
-        tk.Label(h, text="✧", bg="#0B1022", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
-        b = tk.Frame(h, bg="#0A170E"); b.pack(side="left", pady=17)
-        tk.Label(b, text="ANGEL CLIENT", bg="#0A170E", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
-        tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0A170E", fg="#A8CDB0", font=("Segoe UI",9,"bold")).pack(anchor="w")
+        h = tk.Frame(self.root, bg="#0B170F", height=104); h.pack(fill="x"); h.pack_propagate(False)
+        tk.Label(h, text="✧", bg="#0B170F", fg="white", font=("Segoe UI Symbol", 35)).pack(side="left", padx=(28,12))
+        b = tk.Frame(h, bg="#0A170D"); b.pack(side="left", pady=17)
+        tk.Label(b, text="ANGEL CLIENT", bg="#0A170D", fg="white", font=("Segoe UI",23,"bold")).pack(anchor="w")
+        tk.Label(b, text="COSMIC WINGS  •  JAVA 1.21.11", bg="#0A170D", fg="#A8CDB0", font=("Segoe UI",9,"bold")).pack(anchor="w")
         self.tabs = ttk.Notebook(self.root); self.tabs.pack(fill="both", expand=True, padx=22, pady=14)
         self.play = tk.Frame(self.tabs,bg="#0B180F"); self.visual = tk.Frame(self.tabs,bg="#0E1D12"); self.settings = tk.Frame(self.tabs,bg="#0E1D12")
         self.tabs.add(self.play,text="  ИГРАТЬ  "); self.tabs.add(self.visual,text="  VISUALS  "); self.tabs.add(self.settings,text="  НАСТРОЙКИ  ")
